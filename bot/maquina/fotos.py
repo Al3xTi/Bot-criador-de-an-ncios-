@@ -224,10 +224,12 @@ def analisa_foto(arquivo):
 
 
 def importar_fotos(pasta, usar_ia=True, log=print):
-    """Adiciona as fotos da pasta ao catálogo dados/fotos.json (com as caixas dos elementos, se houver IA)."""
+    """Adiciona ao catálogo dados/fotos.json as fotos de uma pasta (ou de uma lista de arquivos),
+    com as caixas dos elementos se houver IA."""
     from . import ia
     cat = ler_json("fotos.json", []); ja = {c["arquivo"] for c in cat}
-    novas = [f for f in lista_fotos(pasta) if str(f) not in ja]
+    arquivos = [pathlib.Path(f) for f in pasta] if isinstance(pasta, (list, tuple)) else lista_fotos(pasta)
+    novas = [f for f in arquivos if str(f) not in ja]
     for f in novas:
         item = {"arquivo": str(f), "desc": f.stem, "cor": "nenhuma", "caixas": {}}
         if usar_ia and ia.disponivel():

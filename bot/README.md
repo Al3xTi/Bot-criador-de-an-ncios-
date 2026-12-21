@@ -164,3 +164,24 @@ Com a chave da IA no `.env`, o Claude olha cada foto e marca as caixas (rosto, t
 As 10 artes do Rayron já estão no catálogo, com as caixas marcadas.
 
 **Música:** usa as mesmas trilhas do `config.yaml`. Para usar trilhas sem royalties, coloque os mp3 numa pasta e troque o `arquivo` de cada trilha (pode ser caminho completo). Confira a licença: algumas músicas da biblioteca do CapCut só podem ser usadas dentro do próprio CapCut.
+
+## 10. Referências sempre do Google Drive
+
+O bot usa como referência a pasta do Drive configurada em `config.yaml` → `drive.link`. Hoje ela aponta para a pasta **FOTOS**.
+
+- **Antes de criar** (`criar`, `fotos criar` e o modo automático), ele confere a pasta e baixa só o que for novo para `drive.pasta_local`.
+- **Fotos novas** entram no catálogo de fotos. Com a chave da IA, o Claude marca rosto, título, produto, oferta e botão de cada uma.
+- **Vídeos novos** são cortados em cenas e entram no catálogo de cenas.
+- No **modo automático**, se chegarem 2 ou mais fotos novas, ele já cria um vídeo com elas e entrega na pasta do dia.
+- Se a internet ou o Drive cair, ele segue com o que já tem.
+
+Comandos:
+```
+python bot.py drive               # baixa as novidades agora
+python bot.py drive --so-listar   # só mostra o que é novo
+python bot.py fotos criar --sem-drive   # cria sem olhar o Drive
+```
+
+Não precisa de login: a pasta precisa estar compartilhada como **"Qualquer pessoa com o link"**. Para baixar só uma parte, use `drive.subpastas`, ex.: `["Mormaii"]`.
+
+Limites do Google: cada subpasta lista até 50 arquivos por vez, e arquivos muito baixados num dia podem ficar bloqueados por algumas horas (o bot tenta de novo na próxima rodada). Os vídeos brutos são grandes (até ~1 GB), então a primeira sincronização demora.

@@ -1,5 +1,6 @@
 """Modo automático: roda sem ninguém operando (chamado pelo Agendador de Tarefas do Windows).
 
+- puxa o que for novo na pasta de referências do Google Drive (drive.link no config.yaml)
 - importa vídeos novos colocados na pasta de "novos" (e cria 1 vídeo com eles)
 - cria o lote do dia (uma vez por dia)
 - copia os vídeos para a pasta de entrega (ex.: pasta do Google Drive/OneDrive)
@@ -38,6 +39,23 @@ def rodar(importar=True, lote=True, forcar_lote=False):
     feitos = []
     if not ia.disponivel():
         _log("Aviso: sem ANTHROPIC_API_KEY no .env, os roteiros saem por regras (menos variedade).")
+
+    # 0) novidades da pasta de referência no Google Drive
+    if importar:
+        from . import drive, fotos
+        f_novas, cenas = drive.atualizar(usar_ia=ia.disponivel(), log=_log)
+        try:
+            if len(f_novas) >= 2:
+                R = fotos.criar_roteiro(fotos=[c for c in ler_json("fotos.json", []) if c["arquivo"] in {str(f) for f in f_novas}] or None)
+                feitos.append(_entrega(fotos.render(R, log=lambda *_: None), pasta_dia))
+                _log(f"Vídeo criado com as fotos novas do Drive: {feitos[-1].name}")
+            boas = [c["id"] for c in ler_json("cenas.json", []) if c["id"] in cenas and c.get("usar", True) and c["cat"] not in ("fim", "ugc")]
+            if ia.disponivel() and len(boas) >= 2:
+                R, _ = criador.criar(foco=boas, log=_log)
+                feitos.append(_entrega(motor.render(R, log=lambda *_: None), pasta_dia))
+                _log(f"Vídeo criado com os vídeos novos do Drive: {feitos[-1].name}")
+        except Exception as e:
+            _log(f"ERRO ao criar com as novidades do Drive: {e}"); traceback.print_exc()
 
     # 1) vídeos novos na pasta de entrada
     if importar and A.get("pasta_novos"):

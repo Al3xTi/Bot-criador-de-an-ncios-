@@ -8,6 +8,15 @@ pasta_referencias: "C:/Projetos/projecto trafego/Criativos Cassiano-20261221T180
 ffmpeg: ""
 ffprobe: ""
 
+# Pasta de referência no Google Drive (compartilhada como "qualquer pessoa com o link").
+# Antes de criar, o bot baixa o que for novo para pasta_local: fotos entram no catálogo de fotos,
+# vídeos são cortados em cenas. Deixe link vazio para desligar.
+drive:
+  link: "https://drive.google.com/drive/folders/1A62BWJoL_3HvCQy1tSgMSl6aqTjIXU_v?usp=sharing"
+  pasta_local: "C:/Projetos/projecto trafego/Drive FOTOS"
+  subpastas: []          # vazio = tudo. Ex.: ["Mormaii"] para baixar só a pasta Mormaii
+  video_max_mb: 1200
+
 # Modelo do Claude usado para roteiros e classificação de cenas
 modelo_ia: "claude-sonnet-5-5"
 

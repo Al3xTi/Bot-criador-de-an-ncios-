@@ -14,6 +14,10 @@
   python bot.py fotos criar [-n 3]    cria vídeos novos com as fotos do catálogo
   python bot.py fotos importar "C:/pasta/com/fotos"   adiciona fotos ao catálogo (a IA marca rosto, título, oferta…)
   python bot.py fotos lista           mostra as fotos do catálogo
+
+  GOOGLE DRIVE (pasta de referência em drive.link no config.yaml):
+  python bot.py drive                 baixa o que for novo e coloca nos catálogos
+  (criar e fotos criar já fazem isso sozinhos antes de criar; use --sem-drive para pular)
 """
 import argparse, sys, time
 
@@ -36,6 +40,7 @@ def main():
     c.add_argument("--foco", nargs="*", help="ids de cenas para priorizar (ex.: U001 U002)")
     c.add_argument("--sem-ia", action="store_true", help="cria por regras, sem chamar a IA")
     c.add_argument("--so-roteiro", action="store_true", help="só escreve o roteiro, sem renderizar")
+    c.add_argument("--sem-drive", action="store_true", help="não procura novidades no Google Drive antes")
     r = sub.add_parser("render", help="renderiza roteiros JSON em MP4")
     r.add_argument("roteiros", nargs="+")
     i = sub.add_parser("importar", help="adiciona vídeos de referência ao catálogo")
@@ -56,10 +61,17 @@ def main():
     fc.add_argument("--fotos-por-video", type=int, default=4)
     fc.add_argument("--trilha", help="momento, fotos ou sinta (padrão: varia)")
     fc.add_argument("--so-roteiro", action="store_true")
+    fc.add_argument("--sem-drive", action="store_true", help="não procura novidades no Google Drive antes")
     fi = fsub.add_parser("importar", help="adiciona as fotos de uma pasta ao catálogo")
     fi.add_argument("pasta"); fi.add_argument("--sem-ia", action="store_true")
     fsub.add_parser("lista", help="fotos do catálogo")
+    dr = sub.add_parser("drive", help="baixa as novidades da pasta do Google Drive e coloca nos catálogos")
+    dr.add_argument("--so-listar", action="store_true", help="só mostra o que seria baixado")
+    dr.add_argument("--sem-ia", action="store_true")
     a = ap.parse_args()
+    from maquina import drive, ia
+    if a.cmd in ("criar", "fotos") and getattr(a, "acao", "criar") == "criar" and not a.sem_drive and drive.config():
+        drive.atualizar(usar_ia=ia.disponivel())
 
     if a.cmd == "criar":
         for k in range(a.quantidade):
@@ -88,6 +100,14 @@ def main():
     elif a.cmd == "automatico":
         from maquina import automatico
         automatico.rodar(importar=not a.so_lote, lote=not a.so_novos, forcar_lote=a.forcar_lote)
+    elif a.cmd == "drive":
+        if not drive.config():
+            print("Preencha drive.link no config.yaml.")
+        elif a.so_listar:
+            for p in drive.sincronizar(baixar=False):
+                print("  novo:", p)
+        else:
+            drive.atualizar(usar_ia=not a.sem_ia and ia.disponivel())
     elif a.cmd == "fotos":
         from maquina import fotos
         if a.acao == "criar":
