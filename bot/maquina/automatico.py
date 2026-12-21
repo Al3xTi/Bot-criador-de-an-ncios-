@@ -22,11 +22,16 @@ def _entrega(arquivo, pasta_dia):
     pasta_dia.mkdir(parents=True, exist_ok=True)
     destino = pasta_dia / arquivo.name
     shutil.move(str(arquivo), destino)
+    leg = pathlib.Path(arquivo).with_suffix(".txt")
+    if leg.exists():
+        shutil.move(str(leg), destino.with_suffix(".txt"))
     extra = CFG.get("automatico", {}).get("pasta_entrega")
     if extra:
         alvo = pathlib.Path(extra) / pasta_dia.name
         alvo.mkdir(parents=True, exist_ok=True)
         shutil.copy2(destino, alvo / arquivo.name)
+        if destino.with_suffix(".txt").exists():
+            shutil.copy2(destino.with_suffix(".txt"), alvo / destino.with_suffix(".txt").name)
     return destino
 
 
@@ -56,6 +61,18 @@ def rodar(importar=True, lote=True, forcar_lote=False):
                 _log(f"Vídeo criado com os vídeos novos do Drive: {feitos[-1].name}")
         except Exception as e:
             _log(f"ERRO ao criar com as novidades do Drive: {e}"); traceback.print_exc()
+
+    # 0b) fotos trazidas do site (arquivo fotos-do-site*.json salvo na pasta de novos)
+    if importar and A.get("pasta_novos") and pathlib.Path(A["pasta_novos"]).exists():
+        from . import fotos as _f
+        vistos = set(estado.get("importados", []))
+        for j in sorted(pathlib.Path(A["pasta_novos"]).glob("fotos-do-site*.json")):
+            if str(j) in vistos:
+                continue
+            try:
+                _f.importar_do_site(j, log=_log); vistos.add(str(j)); estado["importados"] = sorted(vistos); salvar_json("automatico.json", estado)
+            except Exception as e:
+                _log(f"ERRO ao ler {j.name}: {e}")
 
     # 1) vídeos novos na pasta de entrada
     if importar and A.get("pasta_novos"):

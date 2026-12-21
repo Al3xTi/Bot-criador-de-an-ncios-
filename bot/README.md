@@ -185,3 +185,12 @@ python bot.py fotos criar --sem-drive   # cria sem olhar o Drive
 Não precisa de login: a pasta precisa estar compartilhada como **"Qualquer pessoa com o link"**. Para baixar só uma parte, use `drive.subpastas`, ex.: `["Mormaii"]`.
 
 Limites do Google: cada subpasta lista até 50 arquivos por vez, e arquivos muito baixados num dia podem ficar bloqueados por algumas horas (o bot tenta de novo na próxima rodada). Os vídeos brutos são grandes (até ~1 GB), então a primeira sincronização demora.
+
+## 11. Texto nas fotos limpas, legenda e ponte com o site
+
+- **Fotos limpas** (sem título, oferta ou botão na arte): o bot escreve o texto animado por cima, com a abertura no centro e frases tiradas dos `diferenciais` do `config.yaml`, e fecha com o card da marca (título, oferta e botão) sobre a foto. Nas artes prontas ele não escreve nada, porque o texto já está nelas.
+- **Legenda do post**: todo vídeo sai com um `.txt` do mesmo nome, com gancho, oferta, "link na bio" e hashtags. Com a chave da IA, o Claude escreve a legenda; sem ela, é usado um modelo pronto. No modo automático, o `.txt` vai junto para a pasta do dia.
+- **Do site para o bot**: no site, o botão "Levar fotos para o bot" baixa `fotos-do-site.json`, com as fotos e as marcações da IA. Coloque esse arquivo na pasta `Novos`, que o modo automático importa sozinho, ou rode:
+  ```
+  python bot.py fotos importar-site fotos-do-site.json
+  ```

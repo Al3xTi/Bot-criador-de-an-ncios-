@@ -439,5 +439,10 @@ def render(roteiro, saida=None, log=print):
     subprocess.run([FFMPEG, "-v", "error", "-y", "-nostdin", "-i", str(mudo), "-i", str(wav), "-map", "0:v", "-map", "1:a",
                     "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-t", f"{total:.2f}", "-movflags", "+faststart", str(out)], check=True)
     mudo.unlink(missing_ok=True); wav.unlink(missing_ok=True)
+    try:
+        from . import legenda as lg
+        lg.salvar(R, out)
+    except Exception as e:
+        log(f"(legenda não gerada: {e})")
     log(f"✔ {out}  ({total:.1f} s)")
     return out

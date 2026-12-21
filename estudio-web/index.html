@@ -103,6 +103,7 @@ textarea{resize:vertical;min-height:60px}
   <div class="up" style="margin-top:10px">
    <label class="btn" for="ffile" style="margin:0;display:inline-flex;align-items:center" id="fbtn">Adicionar fotos</label><input type="file" id="ffile" accept="image/jpeg,image/png,image/webp" multiple>
    <button class="btn" id="fdrive" type="button">Puxar do Google Drive</button>
+   <button class="btn" id="fbot" type="button">Levar fotos para o bot</button>
   </div>
   <div class="ubar" id="fbar" hidden><i></i></div>
   <p class="hint" id="fst"></p>
@@ -131,8 +132,13 @@ canvas{width:100%;height:100%;display:block}
  <div class="ctr">
   <button class="btn dark" id="play">▶ Assistir</button>
   <button class="btn pri" id="exp">Exportar vídeo</button>
+  <button class="btn" id="leg">Legenda do post</button>
  </div>
  <p class="info" id="info"></p>
+ <div id="legbox" hidden style="max-width:400px;margin:8px auto 0">
+  <textarea id="legtxt" rows="8" aria-label="Legenda do post"></textarea>
+  <div class="ctr" style="margin-top:6px"><button class="btn" id="legcopy">Copiar legenda</button><button class="btn" id="legnova">Outra versão</button></div>
+ </div>
 </div></section>
 
 <style>
@@ -453,15 +459,29 @@ function drawFoto(seg, s, tl, idx){
   }
   ctx.restore();
   if (idx === 0 && tl < 0.25){ ctx.fillStyle = `rgba(0,0,0,${0.65 * (1 - easeIO(tl / 0.25))})`; ctx.fillRect(0, 0, W, H); }
-  if (s.texto) drawText(ctx, s, tl, 1420, false, s.eyebrow || R.eyebrow);
+  if (s.texto){
+    const gch = !!s.gancho && idx === 0, g = ctx.createLinearGradient(0, 0, 0, H);
+    (gch ? [[0,.5],[.13,.2],[.3,.12],[.5,.3],[.7,.12],[1,.6]] : GL).forEach(([o, a]) => g.addColorStop(o, `rgba(7,24,36,${a})`));
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    drawText(ctx, s, tl, 1420, gch, s.eyebrow || R.eyebrow);
+    if (fotoLimpa(FIDX[s.foto])) drawLogo();
+  }
 }
-async function preparaFotos(){ for (const s of R.cenas) if (s.foto){ BASEOK.set(s.foto, await baseFoto(s.foto)); } }
+const fotoLimpa = f => !!f && !['titulo', 'oferta', 'cta'].some(k => (f.caixas || {})[k]);
+async function preparaFotos(){ for (const s of R.cenas){ const id = s.foto || s.fundoFoto; if (id) BASEOK.set(id, await baseFoto(id)); } }
 
 /* ---------- desenho de um quadro ---------- */
 const cv = $('cv'), ctx = cv.getContext('2d');
 function frame(seg, s, tl, idx){
   if (s.foto) return drawFoto(seg, s, tl, idx);
   const dur = seg.b - seg.a;
+  if (s.card && s.fundoFoto){
+    const b = BASEOK.get(s.fundoFoto), soco = 1 + 0.08 * (1 - ease(tl / 0.22)), sc = (1 + 0.05 * tl / Math.max(dur, 1)) * soco;
+    if (b){ const {px, py} = janelaRet(b.area, sc, 0.5, 0.3), sw = W / sc, sh = H / sc; ctx.drawImage(b.c, px - sw / 2, py - sh / 2, sw, sh, 0, 0, W, H); }
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    [[0,.88],[.055,.72],[.13,.3],[.2,.1],[.3,.2],[.44,.95],[.5,1],[1,1]].forEach(([o, a]) => g.addColorStop(o, `rgba(7,24,36,${a})`));
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); drawCard(ctx, s, tl); drawLogo(); return;
+  }
   if (s.card){
     const f = s.fundo || 'S139', v = vid(f), soco = 1 + 0.08 * (1 - ease(tl / 0.22)), sc = (1 + 0.05 * tl / Math.max(dur, 1)) * soco;
     if (IDX[f] && IDX[f].user) drawUser(v, IDX[f], sc, false);
@@ -528,6 +548,7 @@ async function play(record){
   // prepara cada cena no ponto de início
   for (const seg of T.segs){
     const s = R.cenas[seg.i];
+    if (s.card && s.fundoFoto){ BASEOK.set(s.fundoFoto, await baseFoto(s.fundoFoto)); continue; }
     if (s.card){ const f = s.fundo || 'S139', v = vid(f); await ready(v); await seek(v, t0of(IDX[f]) + 0.4); continue; }
     if (s.foto){ BASEOK.set(s.foto, await baseFoto(s.foto)); continue; }
     const v = vid(s.cena); await ready(v); v.playbackRate = s.lento ? 0.6 : 1; await seek(v, t0of(IDX[s.cena]) + (+s.inicio || 0));
@@ -580,7 +601,7 @@ async function still(i){
   if (playing || !R.cenas[i]) return;
   R.cenas.forEach(s => delete s._lay);
   const T = timeline(), seg = T.segs.find(x => x.i === i) || T.segs[0]; const s = R.cenas[seg.i];
-  if (s.foto){ try { BASEOK.set(s.foto, await baseFoto(s.foto)); } catch { return; } }
+  if (s.foto || s.fundoFoto){ try { BASEOK.set(s.foto || s.fundoFoto, await baseFoto(s.foto || s.fundoFoto)); } catch { return; } }
   else {
   const v = s.card ? vid(s.fundo || 'S139') : vid(s.cena);
   await ready(v); await seek(v, s.card ? t0of(IDX[s.fundo || 'S139']) + 0.4 : t0of(IDX[s.cena]) + (+s.inicio || 0) + Math.min(0.4, (seg.b - seg.a) / 2));
@@ -595,12 +616,13 @@ async function still(i){
 /* ---------- editor ---------- */
 function thumbStyle(id){ const m = IDX[id]; if (m && m.user) return /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(m.thumb || '') ? `background-image:url(${m.thumb});background-size:cover;background-position:center` : 'background:#0b1f2c'; const k = BASE.findIndex(c => c.id === id); if (k < 0) return ''; const col = k % 13, row = Math.floor(k / 13); return `background-image:url(miniaturas.jpg);background-size:1300% auto;background-position:${col / 12 * 100}% ${row / (Math.ceil(BASE.length / 13) - 1) * 100}%`; }
 function renderRows(){
+  $('legbox').hidden = true;
   $('nome').value = R.nome || ''; $('eyebrow').value = R.eyebrow || ''; $('trilha').value = R.trilha;
   $('rows').innerHTML = R.cenas.map((s, i) => s.foto ? fotoRow(s, i) : s.card ? `
    <div class="cardrow" data-i="${i}"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>Card final</h3><div style="display:flex;gap:6px"><button class="btn" data-up="${i}" aria-label="Subir">↑</button><button class="btn" data-del="${i}">Remover</button></div></div>
     <label>Título (Enter quebra linha)</label><textarea data-k="titulo" rows="2">${esc(s.titulo)}</textarea>
     <label>Oferta (até 3 itens)</label><div class="g3">${[0,1,2].map(j => `<input data-of="${j}" value="${esc((s.oferta || [])[j])}" aria-label="Oferta ${j + 1}">`).join('')}</div>
-    <div class="g3"><div><label>Botão</label><input data-k="cta" value="${esc(s.cta)}"></div><div><label>Sobretítulo</label><input data-k="eyebrow" value="${esc(s.eyebrow)}"></div><div><label>Fundo</label><button class="btn" style="width:100%" data-pick="${i}">${esc(s.fundo || 'S139')}</button></div></div>
+    <div class="g3"><div><label>Botão</label><input data-k="cta" value="${esc(s.cta)}"></div><div><label>Sobretítulo</label><input data-k="eyebrow" value="${esc(s.eyebrow)}"></div><div><label>Fundo</label><button class="btn" style="width:100%" data-pick="${i}">${esc(s.fundoFoto || s.fundo || 'S139')}</button></div></div>
     <div class="opts"><label>Duração <input type="number" step="0.1" min="1.5" max="5" data-k="dur" value="${s.dur}"></label></div></div>` : `
    <div class="row ${i === sel ? 'sel' : ''}" data-i="${i}">
     <button class="th" data-pick="${i}" style="${thumbStyle(s.cena)}" aria-label="Trocar cena ${esc(s.cena)}"></button>
@@ -624,6 +646,7 @@ function fotoRow(s, i){
     <div>
      <div class="opts" style="margin-top:0"><label>Mostrar <select data-k="elemento">${ops.map(o => `<option value="${o}" ${(s.elemento || 'abre') === o ? 'selected' : ''}>${ELNOME[o] || esc(o)}</option>`).join('')}</select></label>
       <label>Duração <input type="number" step="0.1" min="0.5" max="4" data-k="dur" value="${s.dur}"></label></div>
+     <input type="text" data-k="texto" value="${esc(s.texto)}" placeholder="${fotoLimpa(f) ? 'Texto na tela (opcional)' : 'A arte já tem texto (deixe vazio)'}" aria-label="Texto da tomada ${i + 1}" style="margin-top:6px">
      <div class="opts"><span>${esc(s.foto)} · ${esc(f.desc || '')}</span></div>
     </div>
     <div class="mv"><button data-up="${i}" aria-label="Subir">↑</button><button data-dn="${i}" aria-label="Descer">↓</button><button data-del="${i}" aria-label="Remover">✕</button></div>
@@ -659,7 +682,7 @@ $('copy').onclick = async e => { const t = e.target; try { await navigator.clipb
 let pickFor = 0, pickCat = '';
 function openPick(i){ pickFor = i; renderPick(); $('dlg').showModal(); }
 function renderPick(){
-  if (R.cenas[pickFor]?.foto){
+  if (R.cenas[pickFor]?.foto || R.cenas[pickFor]?.fundoFoto){
     $('cats').innerHTML = '';
     $('pgrid').innerHTML = FOTOS.map(f => `<button class="pick" data-fid="${esc(f.id)}"><div class="th" style="background:#0b1f2c url('${esc(f.user ? f.url : f.thumb)}') center/cover no-repeat"></div><span>${esc(f.id)} · ${esc(f.desc)}</span></button>`).join('');
     return;
@@ -669,7 +692,7 @@ function renderPick(){
   $('pgrid').innerHTML = CENAS.filter(c => (!pickCat || c.cat === pickCat) && (!forCard || c.modo !== 'fim')).map(c => `<button class="pick" data-id="${c.id}"><div class="th" style="${thumbStyle(c.id)}"></div><span>${esc(c.id)} · ${esc(c.desc)}</span></button>`).join('');
 }
 $('cats').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; pickCat = b.dataset.c; renderPick(); };
-$('pgrid').onclick = e => { const bf = e.target.closest('[data-fid]'); if (bf){ const s = R.cenas[pickFor]; s.foto = bf.dataset.fid; delete s._cam; if (!(FIDX[s.foto].caixas || {})[s.elemento]) s.elemento = 'abre'; $('dlg').close(); sel = pickFor; renderRows(); refresh(sel); return; } const b = e.target.closest('[data-id]'); if (!b) return; const s = R.cenas[pickFor]; if (s.card) s.fundo = b.dataset.id; else { s.cena = b.dataset.id; s.inicio = 0; } $('dlg').close(); sel = pickFor; renderRows(); refresh(sel); };
+$('pgrid').onclick = e => { const bf = e.target.closest('[data-fid]'); if (bf){ const s = R.cenas[pickFor]; if (s.card){ s.fundoFoto = bf.dataset.fid; $('dlg').close(); sel = pickFor; preparaFotos().then(() => { renderRows(); refresh(sel); }); return; } s.foto = bf.dataset.fid; delete s._cam; if (!(FIDX[s.foto].caixas || {})[s.elemento]) s.elemento = 'abre'; $('dlg').close(); sel = pickFor; preparaFotos().then(() => { renderRows(); refresh(sel); }); return; } const b = e.target.closest('[data-id]'); if (!b) return; const s = R.cenas[pickFor]; if (s.card) s.fundo = b.dataset.id; else { s.cena = b.dataset.id; s.inicio = 0; } $('dlg').close(); sel = pickFor; renderRows(); refresh(sel); };
 $('dclose').onclick = () => $('dlg').close();
 
 /* ---------- botões ---------- */
@@ -797,16 +820,22 @@ function criaRoteiroFotos(n = 4){
   const fim = esc_.slice(1).find(f => (f.caixas || {}).cta) || esc_.at(-1);
   const meio = embaralha(esc_.slice(1).filter(f => f !== fim));
   const C = [], tom = (f, el, d, extra) => C.push({foto: f.id, elemento: el, dur: +d.toFixed(2), ...(extra || {})});
+  const frases = embaralha(($('detalhes').value || '').split(/[,.;]/).map(x => x.trim()).filter(x => x && x.split(/\s+/).length <= 5));
+  const destaca = f => { const ws = f.split(/\s+/).map(w => /\d/.test(w) || w === 'g/m²' ? w : w.toUpperCase()); if (ws.length > 1 && /\d/.test(ws.at(-2)) && !/\d/.test(ws.at(-1))){ ws[ws.length - 2] = '*' + ws.at(-2); ws[ws.length - 1] += '*'; } else ws[ws.length - 1] = '*' + ws.at(-1) + '*'; return ws.join(' '); };
+  const GANCHOS = ['NÃO ESPERE *JANEIRO*', 'FAIXA NOVA PEDE *KIMONO NOVO*', 'FEITO PRO *TATAME*', 'TREINO PESADO PEDE *KIMONO BOM*'];
   const g = esc_[0], gc = g.caixas || {};
   tom(g, gc.rosto ? 'rosto' : gc.titulo ? 'titulo' : 'abre', rnd(1.2, 1.5));
+  if (fotoLimpa(g)) Object.assign(C.at(-1), {texto: GANCHOS[Math.floor(Math.random() * GANCHOS.length)], gancho: true});
   if (gc.titulo) tom(g, 'titulo', rnd(0.9, 1.2));
   for (const f of meio){
     const op = ['titulo', 'produto', 'detalhe'].filter(e => (f.caixas || {})[e]);
     const pega = embaralha(op).slice(0, Math.random() < 0.5 ? 1 : 2);
     if (!pega.length) tom(f, 'desce', rnd(1.0, 1.3)); else pega.forEach(e => tom(f, e, rnd(0.8, 1.3)));
+    if (fotoLimpa(f) && frases.length) C.at(-1).texto = destaca(frases.pop());
   }
   if ((fim.caixas || {}).oferta) tom(fim, 'oferta', rnd(1.0, 1.3));
-  tom(fim, 'abre', 2.3, {final: true});
+  if ((fim.caixas || {}).cta) tom(fim, 'abre', 2.3, {final: true});
+  else C.push({card: true, fundoFoto: fim.id, dur: 3.2, eyebrow: 'Mormaii Jiu-Jitsu', titulo: 'SURF PRO', oferta: ($('oferta').value || '').split(/·|,/).map(x => x.trim()).filter(Boolean).slice(0, 3), cta: 'Compre no site'});
   const tr = TRILHAS.map(t => t.id).filter(t => t !== (HISTF[0] || {}).trilha);
   const nomes = {preto: 'Kimono preto', azul: 'Kimono azul', branco: 'Kimono branco'};
   return {tipo: 'fotos', nome: `Fotos · ${(g.desc || g.id).split(/[:,]/)[0].slice(0, 40)}`, trilha: tr[Math.floor(Math.random() * tr.length)] || TRILHAS[0].id, eyebrow: '', cenas: C, _fotos: esc_.map(f => f.id).sort()};
@@ -824,6 +853,30 @@ async function criarComFotos(){
   finally { b.disabled = false; }
 }
 $('novof').onclick = async () => { if (!actx) actx = new AudioContext(); actx.resume().catch(() => {}); if (await criarComFotos()) play(false).catch(() => {}); };
+
+/* ---------- legenda do post ---------- */
+function textosDoVideo(){ return R.cenas.flatMap(s => [s.texto, s.titulo]).filter(Boolean).map(t => semPonto(t).replace(/[*\n]+/g, ' ').replace(/\s+/g, ' ').trim()); }
+function legendaRegras(){
+  const t = textosDoVideo(), ab = t[0] ? t[0][0] + t[0].slice(1).toLowerCase() + '.' : 'Kimono novo pra temporada nova.';
+  const of = ($('oferta').value || '').split(/·|,/).map(x => x.trim()).filter(Boolean);
+  return [ab, '', ($('produto').value || 'Kimono Mormaii').trim() + '.', ...(of.length ? [of.join(' · ')] : []), '', 'Garanta o seu no site oficial Mormaii (link na bio).', '', '#jiujitsu #bjj #kimono #mormaii #mormaiijiujitsu'].join('\n');
+}
+async function fazLegenda(){
+  const box = $('legbox'), tx = $('legtxt'); box.hidden = false;
+  if (!sample){ tx.value = legendaRegras(); return; }
+  tx.value = 'Escrevendo a legenda…';
+  try {
+    const arte = R.tipo === 'fotos' ? `Artes usadas: ${[...new Set(R.cenas.map(s => FIDX[s.foto || s.fundoFoto]?.desc).filter(Boolean))].join(' | ')}` : '';
+    const r = await sample(`Escreva a legenda de um post de anúncio (Instagram/Reels) para este vídeo da Mormaii Jiu-Jitsu.
+Textos que aparecem no vídeo: ${textosDoVideo().join(' / ') || '(sem texto)'}
+${arte}
+Produto: ${$('produto').value}. Diferenciais permitidos: ${$('detalhes').value}. Oferta: ${$('oferta').value || 'nenhuma'}.
+Regras: português do Brasil; 1ª linha forte (gancho) com no máximo 8 palavras e diferente das legendas comuns; depois 2 a 3 linhas curtas; a oferta só se existir; chamada final "link na bio"; 4 a 6 hashtags no fim. No máximo 2 emojis. Nunca invente números ou especificações. Responda só com a legenda.`, {modelTier: 'default', cache: false, onText: ({text}) => tx.value = text});
+    tx.value = r.text.trim() || legendaRegras();
+  } catch { tx.value = legendaRegras(); }
+}
+$('leg').onclick = fazLegenda; $('legnova').onclick = fazLegenda;
+$('legcopy').onclick = async e => { const b = e.target; try { await navigator.clipboard.writeText($('legtxt').value); b.textContent = 'Copiada'; } catch { $('legtxt').select(); b.textContent = 'Selecione e copie (Ctrl+C)'; } setTimeout(() => b.textContent = 'Copiar legenda', 1800); };
 
 /* produto, oferta e ideia ficam salvos para o botão */
 let tCfg = 0;
@@ -1094,6 +1147,23 @@ $('fdrive').onclick = async () => {
   } catch (err) {
     setF(err?.code === 'server_not_connected' || err?.code === 'not_granted' ? 'Permita o acesso ao Google Drive nesta página (e confira se ele está conectado no claude.ai).' : 'Não deu para ler o Drive: ' + (err?.message || err?.code || 'erro'), null, true);
   } finally { b.disabled = false; }
+};
+$('fbot').onclick = async () => {
+  if (!FOTOS_USER.length){ setF('Ainda não há fotos enviadas pelo site. As 10 artes do Rayron já estão no bot.', null); return; }
+  if (!downloads){ setF('Baixar o arquivo só funciona com a página aberta no claude.ai.', null, true); return; }
+  const b = $('fbot'); b.disabled = true;
+  try {
+    const out = [];
+    for (let k = 0; k < FOTOS_USER.length; k++){
+      const f = FOTOS_USER[k]; setF(`Preparando ${f.id} (${k + 1} de ${FOTOS_USER.length})…`, k / FOTOS_USER.length);
+      const blob = await (await fetch(f.url)).blob();
+      const b64 = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(String(fr.result)); fr.readAsDataURL(blob); });
+      out.push({id: f.id, desc: f.desc, serie: f.serie, cor: f.cor, caixas: f.caixas, imagem: b64});
+    }
+    await downloads.save({filename: 'fotos-do-site.json', data: new Blob([JSON.stringify({de: 'Estúdio de vídeos', criado: new Date().toISOString(), fotos: out})], {type: 'application/json'})});
+    setF(`Arquivo salvo com ${out.length} foto(s). Coloque-o na pasta "Novos" do bot (o modo automático importa sozinho) ou rode: python bot.py fotos importar-site fotos-do-site.json`, null);
+  } catch (err) { setF(err?.code === 'declined' ? 'Download cancelado.' : 'Não deu para gerar o arquivo: ' + (err?.message || err?.code || 'erro'), null, true); }
+  finally { b.disabled = false; }
 };
 window.claude?.use?.('mcp').then(m => { mcp = m; if (!m) $('fdrive').title = 'Disponível com o Google Drive conectado no claude.ai'; });
 

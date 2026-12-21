@@ -133,7 +133,7 @@ def janela_da_caixa(area, caixa, outras=None, folga=1.12, smax=1.75):
 
 def plano(c, area, i):
     """Devolve função p -> (s, cx, cy) para a tomada."""
-    mov = c.get("mov", "abre")
+    mov = "abre" if c.get("card") else c.get("mov", "abre")
     cx_lado = 0.012 if i % 2 else -0.012
     if c.get("caixa"):
         outras = [b for k, b in (c.get("textos") or {}).items() if k != c.get("elemento")]
@@ -150,7 +150,7 @@ def plano(c, area, i):
     return lambda p: (s0 + (s1 - s0) * p, 0.5, 0.5)
 
 
-def render(R, saida=None, log=print):
+def render(R, saida=None, log=print, legenda=True):
     tr = motor.trilha(R.get("trilha", "fotos"))
     grade_b, mdur = motor.batidas(tr["arquivo"], tr.get("inicio", 0))
     duracoes = motor.ajusta_na_batida([float(c.get("dur", 1.2)) for c in R["cenas"]], grade_b, mdur - 0.05)
@@ -159,12 +159,14 @@ def render(R, saida=None, log=print):
     mudo = SAIDA / "_mudo.mp4"
     enc = subprocess.Popen([FFMPEG, "-v", "error", "-y", "-nostdin", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
                             "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", str(mudo)], stdin=subprocess.PIPE)
-    cache, t_acc, cortes = {}, 0.0, []
+    cache, t_acc, cortes, t_card = {}, 0.0, [], None
     for i, (c, dur) in enumerate(zip(R["cenas"], duracoes)):
         n = int(round(dur * FPS))
         if i:
             cortes.append(t_acc)
-        f = str(c["foto"])
+        if c.get("final") or c.get("card"):
+            t_card = t_acc
+        f = str(c.get("foto") or c.get("fundo_foto"))
         if f not in cache:
             img = cv2.imread(str(caminho(f)), cv2.IMREAD_COLOR)
             if img is None:
@@ -172,7 +174,14 @@ def render(R, saida=None, log=print):
             cache[f] = base_9x16(img)
         base, area = cache[f]
         cam = plano(c, area, i)
-        log(f"  tomada {i + 1}/{len(duracoes)}: {pathlib.Path(f).name} · {c.get('elemento') or c.get('mov', 'abre')} ({dur:.2f} s)")
+        log(f"  tomada {i + 1}/{len(duracoes)}: {pathlib.Path(f).name} · {'card final' if c.get('card') else c.get('elemento') or c.get('mov', 'abre')} ({dur:.2f} s)")
+        gancho = bool(c.get("gancho")) and i == 0
+        if c.get("card"):
+            sps, grad = motor.card_sprites(c), "card"
+        elif c.get("texto"):
+            sps, grad = [motor.logo()] + motor.bloco_texto(c["texto"], c.get("eyebrow", R.get("eyebrow", "")), 1420, 0.05, gancho), ("gancho" if gancho else "leve")
+        else:
+            sps, grad = [], None
         for k in range(n):
             t = k / FPS; s, cx, cy = cam(ease(k / max(n - 1, 1)))
             soco = 1 + (0.06 * (1 - ease(t / 0.2)) if i else 0)
@@ -183,11 +192,15 @@ def render(R, saida=None, log=print):
                 fr = borrao(fr, 30 * (1 - t / 0.1), vertical=(i % 2 == 0))
             if i == 0 and t < 0.25:                   # abre do preto
                 fr = cv2.convertScaleAbs(fr, alpha=0.35 + 0.65 * ease(t / 0.25))
+            if grad:
+                fr = motor.aplica_grad(fr, grad)
+            for sp in sps:
+                sp.draw(fr, t)
             enc.stdin.write(fr.tobytes())
         t_acc += dur
     enc.stdin.close(); enc.wait()
     total = sum(duracoes)
-    audio = motor.mixa(motor.ler_audio(tr["arquivo"], tr.get("inicio", 0), total), cortes, None)
+    audio = motor.mixa(motor.ler_audio(tr["arquivo"], tr.get("inicio", 0), total), cortes, t_card)
     wav = SAIDA / "_mix.wav"
     with wave.open(str(wav), "wb") as w:
         w.setnchannels(2); w.setsampwidth(2); w.setframerate(motor.SR)
@@ -195,6 +208,9 @@ def render(R, saida=None, log=print):
     subprocess.run([FFMPEG, "-v", "error", "-y", "-nostdin", "-i", str(mudo), "-i", str(wav), "-map", "0:v", "-map", "1:a",
                     "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-t", f"{total:.2f}", "-movflags", "+faststart", str(out)], check=True)
     mudo.unlink(missing_ok=True); wav.unlink(missing_ok=True)
+    if legenda:
+        from . import legenda as lg
+        lg.salvar(R, out)
     log(f"✔ {out}  ({total:.1f} s)")
     return out
 
@@ -285,17 +301,42 @@ def criar_roteiro(n_fotos=5, seed=None, trilha=None, nome=None, fotos=None, salv
             t["mov"] = mov
         cenas.append(t)
 
+    P = motor.CFG.get("produto", {})
+    frases = [f.strip() for f in re.split(r"[,.;]", P.get("diferenciais", "")) if 1 <= len(f.split()) <= 5]
+    rng.shuffle(frases)
+
+    def destaque(f):
+        ws = [w if re.search(r"\d", w) or w in ("g/m²",) else w.upper() for w in f.split()]
+        if len(ws) > 1 and re.search(r"\d", ws[-2]) and not re.search(r"\d", ws[-1]):   # "TRANÇADO *420 g/m²*"
+            ws[-2] = "*" + ws[-2]; ws[-1] += "*"
+        else:
+            ws[-1] = f"*{ws[-1]}*"
+        return " ".join(ws)
+    ganchos = ["NÃO ESPERE *JANEIRO*", "FAIXA NOVA PEDE *KIMONO NOVO*", "FEITO PRO *TATAME*", "TREINO PESADO PEDE *KIMONO BOM*"]
+
+    def limpa(c):
+        return not any(k in c["caixas"] for k in ("titulo", "oferta", "cta"))
+
     g = escolha[0]
     tomada(g, "rosto" if "rosto" in g["caixas"] else "titulo", rng.uniform(1.2, 1.5))
+    if limpa(g):
+        cenas[-1].update(texto=rng.choice(ganchos), gancho=True)
     if "titulo" in g["caixas"]:
         tomada(g, "titulo", rng.uniform(0.9, 1.2))
     for c in meio:
         opcoes = [e for e in ("titulo", "produto", "detalhe") if e in c["caixas"]]
         for el in rng.sample(opcoes, min(len(opcoes), rng.choice([1, 2]))) or [None]:
             tomada(c, el, rng.uniform(0.8, 1.3), None if el else "desce")
+            if limpa(c) and frases:
+                cenas[-1]["texto"] = destaque(frases.pop())
     if "oferta" in fim["caixas"]:
         tomada(fim, "oferta", rng.uniform(1.0, 1.3))
-    tomada(fim, None, 2.3, "abre")
+    if "cta" in fim["caixas"]:
+        tomada(fim, None, 2.3, "abre"); cenas[-1]["final"] = True
+    else:                                    # foto sem botão: fecha com o card da marca por cima da foto
+        oferta = [o.strip() for o in str(P.get("oferta", "")).split(",") if o.strip()][:3]
+        cenas.append({"card": True, "fundo_foto": fim["arquivo"], "dur": 3.2, "titulo": P.get("titulo_card", "SURF PRO"),
+                      "eyebrow": P.get("sobretitulo", ""), "oferta": oferta, "cta": "Compre no site"})
     trilhas = list(motor.CFG["trilhas"].keys())
     R = {"tipo": "fotos", "nome": nome or f"fotos-{datetime.datetime.now():%m%d-%H%M%S}",
          "trilha": trilha or rng.choice(trilhas), "cenas": cenas}
@@ -305,3 +346,27 @@ def criar_roteiro(n_fotos=5, seed=None, trilha=None, nome=None, fotos=None, salv
         (ROTEIROS / "gerados").mkdir(parents=True, exist_ok=True)
         (ROTEIROS / "gerados" / f"{motor.slug(R['nome'])}.json").write_text(json.dumps(R, ensure_ascii=False, indent=1), encoding="utf-8")
     return R
+
+
+def importar_do_site(arquivo, log=print):
+    """Lê o arquivo baixado no site ("Levar fotos para o bot") e coloca as fotos no catálogo do bot,
+    com as caixas que a IA do site já marcou."""
+    import base64
+    from .config import DADOS
+    d = json.loads(pathlib.Path(arquivo).read_text(encoding="utf-8"))
+    pasta = DADOS / "fotos-site"; pasta.mkdir(parents=True, exist_ok=True)
+    cat = ler_json("fotos.json", []); por_arq = {c["arquivo"]: c for c in cat}; n = 0
+    for f in d.get("fotos", []):
+        fid = re.sub(r"[^A-Za-z0-9_-]", "", str(f.get("id", "")))
+        if not fid or not f.get("imagem"):
+            continue
+        dest = pasta / f"{fid}.jpg"
+        dest.write_bytes(base64.b64decode(f["imagem"].split(",")[-1]))
+        item = {"arquivo": str(dest), "desc": str(f.get("desc", fid)), "serie": str(f.get("serie", "")), "cor": str(f.get("cor", "")),
+                "caixas": {k: [float(v) for v in b] for k, b in (f.get("caixas") or {}).items() if k in ELEMENTOS and len(b) == 4}, "origem": "site"}
+        if str(dest) not in por_arq:
+            n += 1
+        por_arq[str(dest)] = item
+    salvar_json("fotos.json", list(por_arq.values()))
+    log(f"✔ {n} foto(s) nova(s) do site · catálogo com {len(por_arq)}")
+    return n

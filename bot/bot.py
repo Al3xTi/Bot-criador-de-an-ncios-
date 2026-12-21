@@ -14,6 +14,7 @@
   python bot.py fotos criar [-n 3]    cria vídeos novos com as fotos do catálogo
   python bot.py fotos importar "C:/pasta/com/fotos"   adiciona fotos ao catálogo (a IA marca rosto, título, oferta…)
   python bot.py fotos lista           mostra as fotos do catálogo
+  python bot.py fotos importar-site fotos-do-site.json   traz as fotos enviadas no site (com as marcações da IA)
 
   GOOGLE DRIVE (pasta de referência em drive.link no config.yaml):
   python bot.py drive                 baixa o que for novo e coloca nos catálogos
@@ -65,6 +66,8 @@ def main():
     fi = fsub.add_parser("importar", help="adiciona as fotos de uma pasta ao catálogo")
     fi.add_argument("pasta"); fi.add_argument("--sem-ia", action="store_true")
     fsub.add_parser("lista", help="fotos do catálogo")
+    fs_ = fsub.add_parser("importar-site", help="importa o arquivo baixado no site (Levar fotos para o bot)")
+    fs_.add_argument("arquivo")
     dr = sub.add_parser("drive", help="baixa as novidades da pasta do Google Drive e coloca nos catálogos")
     dr.add_argument("--so-listar", action="store_true", help="só mostra o que seria baixado")
     dr.add_argument("--sem-ia", action="store_true")
@@ -120,6 +123,8 @@ def main():
                 print(f"({time.time() - t:.0f} s)")
         elif a.acao == "importar":
             fotos.importar_fotos(a.pasta, usar_ia=not a.sem_ia)
+        elif a.acao == "importar-site":
+            fotos.importar_do_site(a.arquivo)
         else:
             for c in ler_json("fotos.json", []):
                 print(f'{c.get("serie", ""):<18} {", ".join(c["caixas"]) or "(sem caixas)":<42} {c["arquivo"]}')
