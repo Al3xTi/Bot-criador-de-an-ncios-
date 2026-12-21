@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Máquina de criativos</title>
+<meta name="claude:search" content="Protótipo de gerador de anúncios com IA para kimonos de jiu-jitsu. A pessoa informa produto, oferta e objetivo, e a ferramenta gera briefings de anúncios estáticos e vídeos com prévia visual, roteiro, legenda e teste A/B, a partir de uma biblioteca de criativos de referência. Tem abas de geração, biblioteca de referências e anúncios salvos, em azul-marinho e turquesa.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef3f5,#06131c);--panel:light-dark(#ffffff,#0c2130);--ink:light-dark(#071824,#e8f1f4);--mute:light-dark(#4c6170,#93a9b6);--line:light-dark(#d5e0e5,#1b3445);--navy:#071824;--teal:#2fe0cc;--teal-ink:#06302b;--warn:light-dark(#b42318,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.cond{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:700;letter-spacing:.2px;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+pre,.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--navy);color:#fff;padding:14px clamp(16px,3vw,32px) 0}
+.hrow{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;max-width:1320px;margin:0 auto}
+.hrow h1{font-size:34px;font-style:italic}
+.hrow h1 b{color:var(--teal)}
+.hrow p{margin:0;color:#9fb6c3;font-size:14px}
+nav{display:flex;gap:4px;max-width:1320px;margin:12px auto 0;overflow-x:auto}
+nav button{background:none;border:0;color:#b8cbd5;padding:10px 16px 12px;font-weight:600;border-bottom:3px solid transparent;min-height:44px;white-space:nowrap}
+nav button[aria-selected=true]{color:#fff;border-color:var(--teal)}
+nav .n{font-weight:500;color:#7f98a6;margin-left:4px}
+main{max-width:1320px;margin:0 auto;padding:20px clamp(12px,3vw,32px) 60px}
+.view[hidden]{display:none}
+</style>
+<header>
+  <div class="hrow"><h1>Máquina de <b>criativos</b></h1><p>Gera anúncios novos a partir das 62 referências da Mormaii Jiu-Jitsu.</p></div>
+  <nav role="tablist">
+    <button role="tab" id="tab-gerar" aria-selected="true" data-v="gerar">Gerar</button>
+    <button role="tab" id="tab-refs" aria-selected="false" data-v="refs">Referências <span class="n" id="nrefs">62</span></button>
+    <button role="tab" id="tab-salvos" aria-selected="false" data-v="salvos">Salvos <span class="n" id="nsalvos">0</span></button>
+  </nav>
+</header>
+
+<main>
+<style>
+.gen{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:900px){.gen{grid-template-columns:minmax(0,1fr)}}
+.form{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;position:sticky;top:12px}
+@media(max-width:900px){.form{position:static}}
+.form h2{font-size:24px;margin-bottom:12px}
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}
+input,select,textarea{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);min-height:44px}
+textarea{resize:vertical;min-height:64px}
+#detalhes{min-height:110px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.go{margin-top:16px;width:100%;background:var(--teal);color:var(--teal-ink);border:0;border-radius:10px;padding:13px;font-weight:700;font-size:16px;min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px}
+.go:disabled{opacity:.6;cursor:progress}
+.hint{font-size:12.5px;color:var(--mute);margin:8px 0 0}
+.status{margin:0 0 14px;font-size:14px;color:var(--mute);min-height:20px}
+.status.err{color:var(--warn)}
+.bar{height:3px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:14px}
+.bar i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+</style>
+<section class="view" id="v-gerar">
+ <div class="gen">
+  <form class="form" id="f">
+   <h2>Novo lote de anúncios</h2>
+   <label for="produto">Produto</label>
+   <input id="produto" value="Kimono Surf Pro (azul, branco e preto)">
+   <label for="detalhes">Detalhes e diferenciais</label>
+   <textarea id="detalhes">Trançado 420 g/m², 100% algodão, gola em EVA revestida de tecido trançado, calça ripstop de secagem rápida, bordado nos dois ombros, reforços nos pontos de tensão, feito no Brasil.</textarea>
+   <label for="oferta">Oferta vigente</label>
+   <input id="oferta" value="10x sem juros · 10% off no Pix · frete grátis">
+   <div class="two">
+    <div><label for="objetivo">Objetivo</label>
+     <select id="objetivo"><option>Venda direta</option><option>Data sazonal</option><option>Lançamento de produto</option><option>Marca e lifestyle</option></select></div>
+    <div><label for="qtd">Quantidade</label>
+     <select id="qtd"><option>2</option><option selected>3</option><option>4</option></select></div>
+   </div>
+   <div class="two">
+    <div><label for="tipo">Tipo</label><select id="tipo"></select></div>
+    <div><label for="formato">Formato</label>
+     <select id="formato"><option value="misto">Estático + vídeo</option><option value="estatico">Só estático</option><option value="video">Só vídeo</option></select></div>
+   </div>
+   <label for="obs">Público e observações</label>
+   <textarea id="obs" placeholder="Ex.: faixas coloridas que competem, foco em mulheres, campanha de Natal…"></textarea>
+   <button class="go" id="go" type="submit">Gerar anúncios</button>
+   <p class="hint" id="hint">A IA usa a receita e as referências como base. Cada lote leva uns 30 segundos.</p>
+  </form>
+  <div>
+   <div class="bar" id="bar" hidden><i></i></div>
+   <p class="status" id="status">Exemplo de resultado abaixo. Preencha o formulário e gere um lote novo.</p>
+   <div id="out"></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.ad{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:22px;margin-bottom:18px}
+@media(max-width:700px){.ad{grid-template-columns:minmax(0,1fr)}}
+.pv{position:relative;width:100%;aspect-ratio:4/5;border-radius:12px;overflow:hidden;background:#0b1f2c center/cover no-repeat;color:#fff;container-type:inline-size}
+.pv.v{aspect-ratio:9/16;max-width:270px;margin:0 auto}
+.pv::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,24,36,.88) 0%,rgba(7,24,36,.6) 11%,rgba(7,24,36,0) 26%,rgba(7,24,36,.55) 52%,rgba(7,24,36,.96) 82%)}
+.pv>*{position:relative;z-index:1}
+.logo{position:absolute;top:5cqw;left:6cqw;font:italic 800 7.5cqw/1 "Barlow Condensed",sans-serif;letter-spacing:.3px;display:flex;align-items:center;gap:2cqw}
+.logo svg{width:9cqw;height:auto}
+.txt{position:absolute;left:6cqw;right:6cqw;bottom:6cqw}
+.eb{font-size:3.4cqw;font-weight:700;color:var(--teal);letter-spacing:.4px;display:flex;align-items:center;gap:2cqw;text-transform:uppercase}
+.eb::before{content:"";width:6cqw;height:2px;background:var(--teal)}
+.hl{font:italic 800 11.5cqw/0.98 "Barlow Condensed",sans-serif;margin:2.5cqw 0 3cqw}
+.hl span{display:block}
+.hl .t{color:var(--teal)}
+.offer{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid rgba(255,255,255,.6);border-bottom:1px solid rgba(255,255,255,.6);padding:2.5cqw 0;margin-bottom:4cqw;gap:2cqw}
+.offer div{font:italic 800 5.4cqw/1 "Barlow Condensed",sans-serif;text-transform:uppercase}
+.offer div:nth-child(2){color:var(--teal)}
+.cta{display:inline-flex;align-items:center;gap:2cqw;background:var(--teal);color:var(--teal-ink);font-weight:700;font-size:4.2cqw;padding:2.6cqw 5cqw;border-radius:1.5cqw;text-transform:uppercase;letter-spacing:.3px}
+.scene{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:7cqw 7cqw 16cqw;z-index:1}
+.scene .hl{font-size:13cqw}
+.prog{position:absolute;left:0;right:0;top:0;display:flex;gap:1cqw;padding:2.5cqw;z-index:2}
+.prog i{flex:1;height:3px;background:rgba(255,255,255,.35);border-radius:2px;overflow:hidden}
+.prog i b{display:block;height:100%;width:0;background:#fff}
+.play{position:absolute;right:3cqw;bottom:3cqw;z-index:3;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:var(--navy);font-weight:700;display:grid;place-items:center}
+.meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.chip{font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:99px;background:color-mix(in srgb,var(--teal) 22%,transparent);color:var(--ink)}
+.chip.o{background:var(--bg);border:1px solid var(--line)}
+.ad h3{font-size:28px;margin:2px 0 10px}
+.ad h4{font-size:12.5px;font-weight:700;color:var(--mute);margin:14px 0 4px;text-transform:none}
+.ad p{margin:0}
+.edit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.edit input{min-height:40px;padding:8px 10px;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12.5px;color:var(--mute);font-weight:600}
+td:first-child{white-space:nowrap;color:var(--mute)}
+.refs{display:flex;gap:6px;flex-wrap:wrap}
+.refs button{border:1px solid var(--line);background:none;padding:0;border-radius:6px;overflow:hidden;width:48px;height:60px}
+.refs img{width:100%;height:100%;object-fit:cover;display:block}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.btn{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 14px;font-weight:600;min-height:44px}
+.btn.pri{background:light-dark(var(--navy),var(--teal));color:light-dark(#fff,var(--teal-ink));border-color:transparent}
+.btn.pri:disabled{opacity:.55}
+.why{font-size:13.5px;color:var(--mute);margin-top:12px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute)}}
+</style>
+
+<section class="view" id="v-refs" hidden>
+<style>
+.types{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-bottom:22px}
+.type{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:left;min-height:44px}
+.type[aria-pressed=true]{border-color:var(--teal);box-shadow:0 0 0 2px var(--teal) inset}
+.type h3{font-size:22px}
+.type h3 small{color:var(--teal);font-size:22px;margin-right:6px}
+.type p{margin:4px 0 0;font-size:13.5px;color:var(--mute)}
+.type .c{font-size:12.5px;font-weight:600;margin-top:8px;display:block}
+.rtools{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:14px}
+.rtools select{width:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+.ref{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.ref .im{aspect-ratio:4/5;background:#0b1f2c center/cover}
+.ref .b{padding:10px;font-size:12.5px;display:flex;flex-direction:column;gap:4px}
+.ref .b strong{font-size:13px}
+.ref .b span{color:var(--mute)}
+.up{background:var(--panel);border:1px dashed var(--teal);border-radius:14px;padding:16px;margin-bottom:22px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center}
+@media(max-width:700px){.up{grid-template-columns:minmax(0,1fr)}}
+.up h2{font-size:24px}
+.up p{margin:4px 0 0;color:var(--mute);font-size:14px}
+.up input[type=file]{display:none}
+.anal{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin:-8px 0 22px;display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px}
+.anal img{width:120px;border-radius:8px}
+dialog{border:0;border-radius:16px;padding:0;max-width:min(560px,94vw);background:var(--panel);color:var(--ink)}
+dialog::backdrop{background:rgba(3,10,15,.7)}
+.dlg{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:16px;padding:18px}
+@media(max-width:520px){.dlg{grid-template-columns:minmax(0,1fr)}}
+.dlg img{width:100%;border-radius:10px}
+</style>
+ <div class="up">
+  <div><h2>Adicionar referência</h2><p>Envie a imagem de um anúncio (print, arte ou frame de vídeo). A IA classifica o tipo, tira a fórmula do texto e passa a usar nos próximos lotes.</p></div>
+  <label class="btn pri" for="upfile" style="margin:0;display:inline-flex;align-items:center">Enviar imagem</label>
+  <input type="file" id="upfile" accept="image/png,image/jpeg,image/webp">
+ </div>
+ <div id="anal"></div>
+ <div class="types" id="types"></div>
+ <div class="rtools">
+  <div><label for="fpasta">Pasta</label><select id="fpasta"><option value="">Todas</option><option>Geral</option><option>Rayron</option><option>Surf Pro</option><option value="extra">Adicionadas</option></select></div>
+  <div><label for="fformato">Formato</label><select id="fformato"><option value="">Todos</option><option value="est">Estático</option><option value="vid">Vídeo</option></select></div>
+  <p class="hint" id="rcount" style="margin-bottom:12px"></p>
+ </div>
+ <div class="grid" id="grid"></div>
+ <dialog id="dlg"><div class="dlg"><img id="dimg" alt=""><div><div class="meta" id="dmeta"></div><h3 class="cond" id="dtit" style="font-size:24px"></h3><p id="dtxt" style="margin-top:8px;font-size:14px"></p><button class="btn" id="dclose" style="margin-top:14px">Fechar</button></div></div></dialog>
+</section>
+
+<section class="view" id="v-salvos" hidden>
+ <p class="status" id="sstatus">Carregando anúncios salvos…</p>
+ <div id="sout"></div>
+</section>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TIPOS = [
+ {n:1,nome:'Lifestyle "Mar e tatame"',obj:'Marca, topo de funil',como:'Foto de pessoa (praia, surf, academia), frase de 2 linhas, CTA suave'},
+ {n:2,nome:'Oferta sazonal',obj:'Venda',como:'Atleta em estúdio ou close P&B, chamada de data, trio de oferta, botão Compre no site'},
+ {n:3,nome:'Raio X do produto',obj:'Mostrar qualidade',como:'Kimono com callouts técnicos; no vídeo, linha neon escaneando ou montagem peça a peça'},
+ {n:4,nome:'Escolha a cor',obj:'Consideração e conversão',como:'Azul? Branco? Preto? e card final com as 3 cores'},
+ {n:5,nome:'Origem e fábrica',obj:'Confiança, feito no Brasil',como:'Fio, corte, costura e bordado terminando no tatame'},
+ {n:6,nome:'Narrativa de atleta',obj:'Autoridade + venda',como:'Frases curtas, uma por corte, voz do atleta; termina na oferta'},
+ {n:7,nome:'UGC / depoimento',obj:'Prova social',como:'Faixa preta falando para o celular, legenda palavra a palavra'},
+ {n:8,nome:'Motion simples',obj:'Volume barato',como:'Uma foto ou loop curto com texto em caixa turquesa'}
+];
+const tipoNome = n => (TIPOS.find(t => t.n == n) || {}).nome || 'Tipo ' + n;
+let DATA = {refs: [], bg: []}, EXTRA = [], SAVED = [], CUR = [], db = null, sample = null;
+
+const MARK = '<svg viewBox="0 0 60 24" aria-hidden="true"><path d="M2 12c8-9 30-11 56-6-16-1-34 1-44 6 10 5 28 7 44 6-26 5-48 3-56-6z" fill="#fff"/><path d="M8 12h44" stroke="#071824" stroke-width="3"/></svg>';
+const bgUrl = id => DATA.bg.some(b => b.id === id) ? `bg/${id}.jpg` : 'bg/close-tecido.jpg';
+
+/* ---------- tabs ---------- */
+const views = ['gerar','refs','salvos'];
+function show(v){
+  if (!views.includes(v)) v = 'gerar';
+  views.forEach(x => { $('v-'+x).hidden = x !== v; $('tab-'+x).setAttribute('aria-selected', x === v); });
+  if (location.hash.slice(1) !== v) history.replaceState(null, '', v === 'gerar' ? location.pathname + location.search : '#' + v);
+}
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => show(b.dataset.v));
+addEventListener('hashchange', () => show(location.hash.slice(1)));
+
+/* ---------- form ---------- */
+$('tipo').innerHTML = '<option value="auto">Automático</option>' + TIPOS.map(t => `<option value="${t.n}">${t.n}. ${esc(t.nome)}</option>`).join('');
+
+/* ---------- preview ---------- */
+function staticPv(a){
+  const hl = a.headline || ['',''];
+  const offer = (a.oferta_barra || []).slice(0,3);
+  return `<div class="pv" style="background-image:url('${bgUrl(a.fundo)}')">
+    <div class="logo">${MARK}mormaii</div>
+    <div class="txt">
+      <div class="eb">${esc(a.eyebrow || 'Mormaii / Jiu-jitsu')}</div>
+      <div class="hl">${hl.map((l,i) => `<span class="${(a.destaque_linha||2) === i+1 ? 't' : ''}">${esc(l)}</span>`).join('')}</div>
+      ${offer.length ? `<div class="offer">${offer.map(o => `<div>${esc(o)}</div>`).join('')}</div>` : ''}
+      <span class="cta">${esc(a.cta || 'Compre agora')} →</span>
+    </div></div>`;
+}
+function videoPv(a, i){
+  const sc = a.roteiro || [];
+  return `<div class="pv v" id="vp${i}" style="background-image:url('${bgUrl((sc[0]||{}).fundo || a.fundo)}')">
+    <div class="prog">${sc.map(() => '<i><b></b></i>').join('')}</div>
+    <div class="logo">${MARK}mormaii</div>
+    <div class="scene"><div class="eb">${esc(a.eyebrow || 'Mormaii / Surf Pro')}</div><div class="hl"><span>${esc((sc[0]||{}).texto || '')}</span></div></div>
+    <button class="play" data-play="${i}" aria-label="Reproduzir prévia">▶</button>
+  </div>`;
+}
+const secs = t => { const m = String(t||'').match(/([\d.,]+)\s*[–-]\s*([\d.,]+)/); return m ? Math.max(0.8, parseFloat(m[2].replace(',','.')) - parseFloat(m[1].replace(',','.'))) : 2; };
+let timer = null;
+function play(i){
+  const a = String(i)[0] === 's' ? SAVED[+String(i).slice(1)] : CUR[+i], el = $('vp'+i); if (!a || !el) return;
+  clearTimeout(timer); document.querySelectorAll('.prog b').forEach(b => { b.style.transition = 'none'; b.style.width = '0'; });
+  const sc = a.roteiro || [], bars = el.querySelectorAll('.prog b'), btn = el.querySelector('.play');
+  let k = 0; btn.textContent = '■';
+  const step = () => {
+    if (k >= sc.length) { btn.textContent = '▶'; return; }
+    const s = sc[k], d = secs(s.t);
+    el.style.backgroundImage = `url('${bgUrl(s.fundo || a.fundo)}')`;
+    el.querySelector('.scene .hl span').textContent = s.texto || '';
+    const b = bars[k]; b.style.transition = 'none'; b.style.width = '0'; void b.offsetWidth;
+    b.style.transition = `width ${d}s linear`; b.style.width = '100%';
+    k++; timer = setTimeout(step, d * 1000);
+  };
+  step();
+}
+
+/* ---------- result card ---------- */
+function refThumbs(ids){
+  return (ids || []).map(id => DATA.refs.find(r => r.id == id)).filter(Boolean)
+    .map(r => `<button data-ref="${r.id}" title="${esc(r.arquivo)}"><img src="${r.thumb}" alt="${esc(r.arquivo)}"></button>`).join('');
+}
+function card(a, i, saved){
+  const isV = a.formato === 'video';
+  const rows = (a.roteiro || []).map(s => `<tr><td data-l="Tempo">${esc(s.t)}</td><td data-l="Imagem">${esc(s.imagem)}</td><td data-l="Texto">${esc(s.texto)}</td></tr>`).join('');
+  return `<article class="ad" data-i="${i}">
+    <div>${isV ? videoPv(a, i) : staticPv(a)}</div>
+    <div>
+      <div class="meta"><span class="chip">${esc(a.tipo)}. ${esc(tipoNome(a.tipo))}</span><span class="chip o">${isV ? 'Vídeo 9:16 · ' + esc(a.duracao_s || '') + ' s' : 'Estático 4:5 + 9:16'}</span></div>
+      <h3>${esc(a.titulo)}</h3>
+      ${isV ? '' : `<div class="edit"><input aria-label="Linha 1 da headline" data-e="0" value="${esc((a.headline||[])[0])}"><input aria-label="Linha 2 da headline" data-e="1" value="${esc((a.headline||[])[1])}"></div>`}
+      ${rows ? `<h4>Roteiro</h4><div class="scroll"><table class="stack"><thead><tr><th>Tempo</th><th>Imagem</th><th>Texto na tela</th></tr></thead><tbody>${rows}</tbody></table></div>` : ''}
+      <h4>Legenda do post</h4><p>${esc(a.legenda)}</p>
+      <h4>Prompt visual (foto ou IA)</h4><p>${esc(a.prompt_visual)}</p>
+      <h4>Teste A/B</h4><p>${esc(a.teste_ab)}</p>
+      <h4>Referências usadas</h4><div class="refs">${refThumbs(a.referencias)}</div>
+      <p class="why">${esc(a.porque)}</p>
+      <div class="acts">
+        ${saved ? `<button class="btn" data-del="${esc(a._id)}">Excluir</button>` : `<button class="btn pri" data-save="${i}">Salvar</button>`}
+        <button class="btn" data-copy="${i}">Copiar briefing</button>
+      </div>
+    </div></article>`;
+}
+function render(){ $('out').innerHTML = CUR.map((a,i) => card(a,i,false)).join(''); }
+
+$('out').addEventListener('input', e => {
+  const inp = e.target.closest('[data-e]'); if (!inp) return;
+  const art = inp.closest('.ad'), a = CUR[art.dataset.i];
+  a.headline[inp.dataset.e] = inp.value;
+  art.querySelectorAll('.hl span')[inp.dataset.e].textContent = inp.value;
+});
+function briefing(a){
+  const L = [`${a.titulo}`, `Tipo: ${a.tipo}. ${tipoNome(a.tipo)}`, `Formato: ${a.formato === 'video' ? 'vídeo 9:16, ' + (a.duracao_s||'') + ' s' : 'estático 4:5 + 9:16'}`];
+  if (a.headline) L.push(`Headline: ${a.headline.join(' / ')}`);
+  if (a.oferta_barra?.length) L.push(`Oferta: ${a.oferta_barra.join(' · ')}`);
+  L.push(`CTA: ${a.cta}`);
+  if (a.roteiro?.length) { L.push('Roteiro:'); a.roteiro.forEach(s => L.push(`  ${s.t} | ${s.imagem} | ${s.texto}`)); }
+  L.push(`Legenda: ${a.legenda}`, `Prompt visual: ${a.prompt_visual}`, `Teste A/B: ${a.teste_ab}`);
+  return L.join('\n');
+}
+async function copy(btn, text){
+  try { await navigator.clipboard.writeText(text); btn.textContent = 'Copiado'; }
+  catch { btn.textContent = 'Não foi possível copiar'; }
+  setTimeout(() => btn.textContent = 'Copiar briefing', 1800);
+}
+document.addEventListener('click', async e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.play !== undefined) play(t.dataset.play);
+  if (t.dataset.ref !== undefined) openRef(DATA.refs.find(r => r.id == t.dataset.ref));
+  if (t.dataset.copy !== undefined) { const s = t.dataset.copy; copy(t, briefing(s[0] === 's' ? SAVED[+s.slice(1)] : CUR[+s])); }
+  if (t.dataset.save !== undefined) saveAd(t, CUR[+t.dataset.save]);
+  if (t.dataset.del !== undefined) delAd(t, t.dataset.del);
+});
+
+/* ---------- generation ---------- */
+function refsCtx(){
+  const base = DATA.refs.map(r => `#${r.id} [tipo ${r.tipo}] ${r.formato} (${r.pasta}) — ${r.texto}`).join('\n');
+  const ext = EXTRA.map((r,k) => `#X${k+1} [tipo ${r.tipo}] ${r.formato || ''} (adicionada) — ${r.headline || ''}. ${r.formula || ''}. ${r.notas || ''}`).join('\n');
+  return base + (ext ? '\n' + ext : '');
+}
+function buildPrompt(){
+  const v = id => $(id).value.trim();
+  const fmt = {misto:'misture estáticos e vídeos', estatico:'somente estáticos', video:'somente vídeos'}[v('formato')];
+  return `Você é o diretor de criação da "máquina de criativos" da Mormaii Jiu-Jitsu. Crie ${v('qtd')} anúncios NOVOS (não copie frases das referências) seguindo os padrões abaixo.
+
+PEDIDO
+- Produto: ${v('produto')}
+- Detalhes: ${v('detalhes')}
+- Oferta vigente: ${v('oferta') || 'nenhuma'}
+- Objetivo: ${v('objetivo')}
+- Tipo: ${v('tipo') === 'auto' ? 'escolha os tipos mais adequados ao objetivo, variando entre os anúncios' : 'todos do tipo ' + v('tipo') + ' (' + tipoNome(v('tipo')) + ')'}
+- Formato: ${fmt}
+- Público/observações: ${v('obs') || '—'}
+
+REGRAS DA MARCA (tiradas das referências)
+- Headline: 2 linhas curtas (2 a 4 palavras cada), caixa alta. Fórmulas: frases paralelas ("Meu ritmo. Meu jiu-jitsu."), contraste ("O mundo vira. O foco fica."), origem→destino ("Do mar ao tatame."), "antes de" ("Antes do pódio, muito treino."), pergunta de escolha ("Azul? Branco? Preto?"), data/urgência ("Não espere janeiro.").
+- Ideia central da marca: nasceu no mar (surf) e leva a essência ao tatame.
+- CTAs do mais suave ao mais direto: Viva em movimento, Conheça a coleção, Escolha o seu, Garanta já o seu, Compre agora, Compre no site. Venda → CTA direto; marca → CTA suave.
+- Oferta aparece como trio curto numa barra (ex.: "10x sem juros", "Frete grátis", "10% no Pix"). Use só a oferta vigente informada; se não houver, oferta_barra = [].
+- Vídeo 9:16: gancho 0–2 s com texto forte, 1 ideia por corte de 1 a 2 s, um bloco de prova (detalhe técnico, atleta ou fábrica) e card final de 2 a 4 s com produto/oferta + CTA. Total entre 8 e 20 s. Texto na tela curto (máx. 5 palavras por cena), funciona sem som.
+- Nunca invente números, prêmios, depoimentos de pessoas reais ou especificações que não estejam nos detalhes do produto. Em UGC, deixe o nome do atleta como [nome].
+- Os 8 tipos: ${TIPOS.map(t => t.n + '. ' + t.nome + ' — ' + t.como).join('; ')}.
+
+FUNDOS DISPONÍVEIS PARA A PRÉVIA (use o id exato)
+${DATA.bg.map(b => b.id + ': ' + b.desc).join('\n')}
+
+REFERÊNCIAS (id, tipo, formato, texto)
+${refsCtx()}
+
+RESPOSTA: apenas JSON válido, sem texto antes ou depois, neste formato:
+{"anuncios":[{
+ "titulo": "nome curto do conceito",
+ "tipo": 1-8,
+ "formato": "estatico" ou "video",
+ "duracao_s": número (só vídeo),
+ "referencias": [ids numéricos de 1 a 3 referências que inspiraram],
+ "fundo": "id de fundo para o estático ou para a primeira cena",
+ "eyebrow": "ex.: Kimono Surf Pro",
+ "headline": ["LINHA 1", "LINHA 2"],
+ "destaque_linha": 1 ou 2 (linha em turquesa),
+ "oferta_barra": ["...", "...", "..."] ou [],
+ "cta": "texto do botão",
+ "roteiro": [{"t":"0-2s","imagem":"descrição da cena","texto":"TEXTO NA TELA","fundo":"id de fundo"}] (vídeo: 4 a 7 cenas; estático: []),
+ "legenda": "legenda do post na Meta, 1 a 3 frases, pode ter 1 emoji",
+ "prompt_visual": "descrição da foto/cena para fotógrafo ou IA de imagem, com luz, enquadramento e cor do kimono",
+ "teste_ab": "o que mudar na variação B (uma coisa só)",
+ "porque": "1 frase: qual padrão das referências este anúncio usa e por quê"
+}]}`;
+}
+function parseJSON(t){
+  const a = t.indexOf('{'), b = t.lastIndexOf('}');
+  if (a < 0 || b < a) throw new Error('sem JSON');
+  return JSON.parse(t.slice(a, b + 1));
+}
+function clean(x){
+  return {
+    titulo: String(x.titulo || 'Anúncio'), tipo: Math.min(8, Math.max(1, parseInt(x.tipo) || 1)),
+    formato: x.formato === 'video' ? 'video' : 'estatico', duracao_s: x.duracao_s,
+    referencias: Array.isArray(x.referencias) ? x.referencias.slice(0,4) : [],
+    fundo: String(x.fundo || ''), eyebrow: String(x.eyebrow || ''),
+    headline: Array.isArray(x.headline) ? [String(x.headline[0] || ''), String(x.headline[1] || '')] : [String(x.headline || ''), ''],
+    destaque_linha: x.destaque_linha == 1 ? 1 : 2,
+    oferta_barra: Array.isArray(x.oferta_barra) ? x.oferta_barra.map(String) : [],
+    cta: String(x.cta || 'Compre agora'),
+    roteiro: Array.isArray(x.roteiro) ? x.roteiro.map(s => ({t: String(s.t || ''), imagem: String(s.imagem || ''), texto: String(s.texto || ''), fundo: String(s.fundo || '')})) : [],
+    legenda: String(x.legenda || ''), prompt_visual: String(x.prompt_visual || ''), teste_ab: String(x.teste_ab || ''), porque: String(x.porque || '')
+  };
+}
+let busy = false;
+$('f').addEventListener('submit', async e => {
+  e.preventDefault(); if (busy) return;
+  const st = $('status');
+  if (!sample) { st.className = 'status err'; st.textContent = 'A geração com IA não está disponível nesta visualização. Abra a página no claude.ai, com sua conta.'; return; }
+  busy = true; $('go').disabled = true; $('go').textContent = 'Gerando…';
+  st.className = 'status'; st.textContent = 'A IA está lendo as referências e escrevendo os anúncios…';
+  const bar = $('bar'), fill = bar.querySelector('i'); bar.hidden = false; fill.style.width = '4%';
+  const expected = 2600 * (+$('qtd').value);
+  try {
+    const r = await sample(buildPrompt(), { modelTier: 'default', cache: false, onText: ({text}) => {
+      fill.style.width = Math.min(96, 4 + text.length / expected * 92) + '%';
+      st.textContent = `Escrevendo os anúncios… ${text.length.toLocaleString('pt-BR')} caracteres recebidos`;
+    }});
+    const j = parseJSON(r.text);
+    CUR = (j.anuncios || []).map(clean);
+    if (!CUR.length) throw new Error('vazio');
+    render(); fill.style.width = '100%';
+    st.textContent = `${CUR.length} anúncios gerados. Ajuste a headline direto no cartão, dê play nos vídeos e salve os que aprovar.`;
+  } catch (err) {
+    st.className = 'status err';
+    st.textContent = err?.code === 'not_granted' ? 'Você precisa permitir o uso do Claude nesta página para gerar.'
+      : err?.code === 'rate_limited' ? 'Limite de uso atingido. Espere um pouco e tente de novo.'
+      : 'Não deu para gerar este lote. Tente de novo.';
+  } finally {
+    busy = false; $('go').disabled = false; $('go').textContent = 'Gerar anúncios';
+    setTimeout(() => bar.hidden = true, 800);
+  }
+});
+
+/* ---------- references ---------- */
+let ftipo = 0;
+function renderTypes(){
+  const cnt = n => DATA.refs.filter(r => r.tipo === n).length + EXTRA.filter(r => r.tipo === n).length;
+  $('types').innerHTML = TIPOS.map(t => `<button class="type" data-t="${t.n}" aria-pressed="${ftipo === t.n}"><h3><small>${t.n}</small>${esc(t.nome)}</h3><p>${esc(t.como)}</p><span class="c">${esc(t.obj)} · ${cnt(t.n)} referências</span></button>`).join('');
+}
+$('types').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; ftipo = ftipo === +b.dataset.t ? 0 : +b.dataset.t; renderTypes(); renderGrid(); });
+['fpasta','fformato'].forEach(id => $(id).onchange = renderGrid);
+function renderGrid(){
+  const p = $('fpasta').value, f = $('fformato').value;
+  const base = p === 'extra' ? [] : DATA.refs.filter(r => (!p || r.pasta === p));
+  const ext = (!p || p === 'extra') ? EXTRA.map((r,k) => ({...r, id: 'X'+(k+1), pasta: 'Adicionada', texto: (r.headline||'') + '. ' + (r.formula||''), thumb: r.thumb || ''})) : [];
+  const list = [...base, ...ext].filter(r => (!ftipo || r.tipo === ftipo) && (!f || (f === 'vid') === String(r.formato||'').startsWith('vídeo')));
+  $('rcount').textContent = `${list.length} referências`;
+  $('grid').innerHTML = list.map(r => `<button class="ref" data-ref="${esc(r.id)}" style="padding:0;text-align:left">
+     <div class="im" style="${r.thumb ? `background-image:url('${esc(r.thumb)}')` : ''}"></div>
+     <div class="b"><strong>${esc(r.tipo)}. ${esc(tipoNome(r.tipo))}</strong><span>${esc(r.pasta)} · ${esc(r.formato)}</span><span>${esc(String(r.texto).slice(0,90))}${String(r.texto).length > 90 ? '…' : ''}</span></div></button>`).join('');
+}
+function openRef(r){
+  if (!r) return;
+  $('dimg').src = r.thumb || ''; $('dimg').alt = r.arquivo || '';
+  $('dmeta').innerHTML = `<span class="chip">${esc(r.tipo)}. ${esc(tipoNome(r.tipo))}</span><span class="chip o">${esc(r.formato)}</span>`;
+  $('dtit').textContent = r.arquivo || 'Referência adicionada'; $('dtxt').textContent = r.texto || '';
+  $('dlg').showModal();
+}
+$('grid').addEventListener('click', e => {
+  const b = e.target.closest('[data-ref]'); if (!b) return; e.stopPropagation();
+  const id = b.dataset.ref;
+  if (id.startsWith('X')) { const r = EXTRA[+id.slice(1) - 1]; openRef({...r, arquivo: 'Referência adicionada', texto: [r.headline, r.formula, r.estrutura, r.notas].filter(Boolean).join(' · ')}); }
+  else openRef(DATA.refs.find(r => r.id == id));
+}, true);
+$('dclose').onclick = () => $('dlg').close();
+
+/* upload + analysis */
+async function shrink(file){
+  const img = await createImageBitmap(file);
+  const s = Math.min(1, 900 / Math.max(img.width, img.height));
+  const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return new Promise(r => c.toBlob(r, 'image/jpeg', 0.85));
+}
+async function thumbData(blob){
+  const img = await createImageBitmap(blob);
+  const s = 160 / img.width, c = document.createElement('canvas'); c.width = 160; c.height = Math.round(img.height * s);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', 0.6);
+}
+$('upfile').addEventListener('change', async e => {
+  const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+  const box = $('anal');
+  const lim = sample ? await sample.limits().catch(() => ({})) : {};
+  if (!sample || !lim.images) { box.innerHTML = `<p class="status err">A análise de imagem não está disponível nesta visualização.</p>`; return; }
+  box.innerHTML = `<p class="status">Analisando a imagem…</p>`;
+  try {
+    const blob = await shrink(file), th = await thumbData(blob);
+    const r = await sample(`Analise esta imagem de anúncio para a biblioteca de referências de uma marca de kimonos de jiu-jitsu. Classifique num destes tipos: ${TIPOS.map(t => t.n + '. ' + t.nome + ' (' + t.como + ')').join('; ')}. Responda só JSON: {"tipo":1-8,"formato":"estático" ou "vídeo","headline":"texto principal exatamente como aparece","formula":"a fórmula de copy em poucas palavras","estrutura":"como a arte está montada: foto, texto, oferta, botão","cta":"texto do botão ou vazio","notas":"o que vale reaproveitar em 1 frase"}`, { images: [blob], cache: false });
+    const j = parseJSON(r.text);
+    const ref = { tipo: Math.min(8, Math.max(1, parseInt(j.tipo) || 1)), formato: String(j.formato || 'estático'), headline: String(j.headline || ''), formula: String(j.formula || ''), estrutura: String(j.estrutura || ''), cta: String(j.cta || ''), notas: String(j.notas || ''), thumb: th, criado: Date.now() };
+    box.innerHTML = `<div class="anal"><img alt="" src="${th}"><div><div class="meta"><span class="chip">${ref.tipo}. ${esc(tipoNome(ref.tipo))}</span><span class="chip o">${esc(ref.formato)}</span></div>
+      <h3 class="cond" style="font-size:24px">${esc(ref.headline)}</h3>
+      <p style="margin:6px 0 0;font-size:14px"><b>Fórmula:</b> ${esc(ref.formula)}<br><b>Estrutura:</b> ${esc(ref.estrutura)}<br><b>Vale reaproveitar:</b> ${esc(ref.notas)}</p>
+      <p class="hint" id="anst">Salvando na biblioteca…</p></div></div>`;
+    if (db) { await db.collection('referencias').add(ref); $('anst').textContent = 'Salva na biblioteca. Os próximos lotes já usam esta referência.'; }
+    else { EXTRA.push(ref); renderTypes(); renderGrid(); $('anst').textContent = 'Usada nesta sessão (o banco de dados não está disponível para salvar).'; }
+  } catch (err) {
+    box.innerHTML = `<p class="status err">${err?.code === 'not_granted' ? 'Permita o uso do Claude nesta página para analisar imagens.' : 'Não deu para analisar esta imagem. Tente outra.'}</p>`;
+  }
+});
+
+/* ---------- saved (db) ---------- */
+function renderSaved(){
+  $('nsalvos').textContent = SAVED.length;
+  $('sstatus').textContent = SAVED.length ? `${SAVED.length} anúncios salvos, do mais novo para o mais antigo. A equipe vê a mesma lista.` : 'Nenhum anúncio salvo ainda. Gere um lote e clique em Salvar nos que aprovar.';
+  $('sout').innerHTML = SAVED.map((a,i) => card(a, 's'+i, true)).join('');
+}
+async function saveAd(btn, a){
+  if (!db) { btn.textContent = 'Salvar indisponível aqui'; return; }
+  btn.disabled = true; btn.textContent = 'Salvando…';
+  try { await db.collection('anuncios').add({ ...a, salvo: Date.now() }); btn.textContent = 'Salvo'; }
+  catch { btn.disabled = false; btn.textContent = 'Erro, tentar de novo'; }
+}
+async function delAd(btn, id){
+  btn.disabled = true; btn.textContent = 'Excluindo…';
+  try { await db.doc('anuncios/' + id).delete(); } catch { btn.disabled = false; btn.textContent = 'Erro ao excluir'; }
+}
+
+/* ---------- boot ---------- */
+const EXAMPLE = [
+ {titulo:'Aguenta o mar. Aguenta o tatame.',tipo:3,formato:'video',duracao_s:12,referencias:[49,57,31],fundo:'surf-onda',eyebrow:'Kimono Surf Pro',headline:['',''],destaque_linha:2,oferta_barra:[],cta:'Compre agora',
+  roteiro:[{t:'0-2s',imagem:'Surfista entrando na onda',texto:'AGUENTA O MAR.',fundo:'surf-onda'},{t:'2-4s',imagem:'Queda forte no tatame, kimono azul',texto:'AGUENTA O TATAME.',fundo:'tatame-queda'},{t:'4-6s',imagem:'Close do tecido com linha neon passando',texto:'TRANÇADO 420 g/m²',fundo:'close-tecido'},{t:'6-8s',imagem:'Close do bordado no ombro',texto:'BORDADO NOS OMBROS',fundo:'close-bordado-azul'},{t:'8-12s',imagem:'Atleta de pé de kimono azul + botão',texto:'SURF PRO. COMPRE AGORA.',fundo:'modelo-azul'}],
+  legenda:'Do mar ao tatame, o mesmo kimono aguenta o tranco. Surf Pro: trançado 420 g/m² e calça ripstop.',prompt_visual:'Abertura com onda cinza e surfista em contraluz; corte seco para queda no tatame, kimono azul, luz branca de academia.',teste_ab:'Começar pela queda no tatame em vez da onda.',porque:'Junta o contraste mar/tatame do tipo 1 com a prova técnica do Raio X.'},
+ {titulo:'Faixa nova pede kimono novo',tipo:2,formato:'estatico',referencias:[27,29],fundo:'modelo-preto',eyebrow:'Oferta de fim de ano',headline:['FAIXA NOVA','PEDE KIMONO NOVO.'],destaque_linha:2,oferta_barra:['10x sem juros','Frete grátis','10% no Pix'],cta:'Compre no site',roteiro:[],
+  legenda:'Graduou? O kimono acompanha. Surf Pro em 10x sem juros, com frete grátis e 10% no Pix.',prompt_visual:'Atleta de kimono preto em pé no tatame, luz lateral suave, enquadramento do joelho para cima, faixa nova bem visível.',teste_ab:'Trocar a headline por "JANEIRO COMEÇA / NO TATAME."',porque:'Mesma estrutura de "Presente de campeão": chamada de data + barra de 3 benefícios + CTA direto.'}
+];
+fetch('data.json').then(r => r.json()).then(d => {
+  DATA = d; $('nrefs').textContent = d.refs.length;
+  CUR = EXAMPLE.map(clean); render();
+  $('status').textContent = 'Exemplo de resultado (gerado antes, para mostrar o formato). Preencha o formulário e gere um lote novo.';
+  renderTypes(); renderGrid(); show(location.hash.slice(1));
+}).catch(() => { $('status').className = 'status err'; $('status').textContent = 'Não foi possível carregar as referências.'; });
+
+window.claude?.use?.('sample').then(s => { sample = s; if (!s) $('hint').textContent = 'A geração com IA só funciona com a página aberta no claude.ai.'; });
+window.claude?.use?.('db').then(d => {
+  db = d;
+  if (!d) { $('sstatus').textContent = 'Anúncios salvos ficam disponíveis com a página aberta no claude.ai.'; return; }
+  const to = setTimeout(() => { $('sstatus').textContent = 'Os salvos estão demorando para carregar…'; }, 10000);
+  d.collection('anuncios').orderBy('salvo', 'desc').limit(200).onSnapshot(snap => {
+    clearTimeout(to);
+    SAVED = snap.docs.map(x => ({ ...clean(x.data()), _id: x.id }));
+    renderSaved();
+  }, () => { clearTimeout(to); $('sstatus').textContent = 'Não deu para carregar os salvos.'; });
+  d.collection('referencias').orderBy('criado', 'desc').limit(200).onSnapshot(snap => {
+    EXTRA = snap.docs.map(x => x.data()); renderTypes(); renderGrid();
+  }, () => {});
+});
+
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#f input,#f textarea,#f select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

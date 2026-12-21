@@ -1,0 +1,41 @@
+# ===== Máquina de vídeos Mormaii — configuração =====
+
+# Pasta onde estão os vídeos de referência (as subpastas Geral, Rayron e Surf Pro).
+# No Windows, use barras normais: C:/arquivos/projecto trafego
+pasta_referencias: "C:/arquivos/projecto trafego"
+
+# Deixe vazio se o ffmpeg estiver no PATH. Senão, informe o caminho completo, ex.: C:/ffmpeg/bin/ffmpeg.exe
+ffmpeg: ""
+ffprobe: ""
+
+# Modelo do Claude usado para roteiros e classificação de cenas
+modelo_ia: "claude-sonnet-5-5"
+
+produto:
+  nome: "Kimono Surf Pro (azul, branco e preto)"
+  diferenciais: "Trançado 420 g/m², 100% algodão, gola em EVA revestida de tecido trançado, calça ripstop de secagem rápida, bordado nos dois ombros, feito no Brasil."
+  oferta: "10x sem juros, Frete grátis, 10% no Pix"   # deixe "" se não houver oferta
+  ideia: "venda direta"
+  titulo_card: "SURF PRO"
+  sobretitulo: "Kimono Surf Pro"
+
+# Trilhas: tirei dos vídeos de referência. Troque por trilhas licenciadas quando tiver.
+trilhas:
+  momento:
+    arquivo: "Geral/Video/Para cada MOMENTO.mp4"
+    descricao: "112 BPM, energia média"
+  fotos:
+    arquivo: "Geral/Video/seuqencia_fotos.mp4"
+    descricao: "136 BPM, mais rápida"
+  sinta:
+    arquivo: "Geral/Video/Sinta o Jiu-Jitsu.mp4"
+    descricao: "calma"
+
+# ===== Modo automático (sem operador) =====
+# Ligue com "ligar-automatico.bat" (roda a cada hora pelo Agendador de Tarefas do Windows).
+automatico:
+  pasta_novos: "C:/arquivos/projecto trafego/Novos"   # solte vídeos aqui: entram no catálogo sozinhos
+  pasta_entrega: ""          # opcional: cópia dos vídeos prontos, ex.: "C:/Users/SEU_USUARIO/Google Drive/Videos Mormaii"
+  videos_por_dia: 3          # quantos vídeos novos por dia
+  hora_do_lote: 7            # o lote do dia é criado na primeira rodada a partir dessa hora
+  ideia_do_dia: ""           # opcional: tema fixo para os lotes, ex.: "campanha de Natal"

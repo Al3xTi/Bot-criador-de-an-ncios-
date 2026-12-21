@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estúdio de vídeos</title>
+<meta name="claude:search" content="Estúdio no navegador para gerar vídeos curtos verticais de kimono de jiu-jitsu a partir de cenas de vídeos de referência. A IA escreve o roteiro escolhendo cenas e textos; a pessoa assiste à prévia com texto animado, trilha na batida e card final, edita cenas e textos e exporta o vídeo. Visual azul-marinho com turquesa, player 9:16 no centro.">
+<style>
+@font-face{font-family:"BC";src:url(fonts/BarlowCondensed-800-italic.ttf) format("truetype");font-weight:800;font-style:italic;font-display:block}
+@font-face{font-family:"IN";src:url(fonts/Inter-700-normal.ttf) format("truetype");font-weight:700;font-display:block}
+:root{color-scheme:light dark;--bg:light-dark(#eef3f5,#06131c);--panel:light-dark(#fff,#0c2130);--ink:light-dark(#071824,#e8f1f4);--mute:light-dark(#4c6170,#93a9b6);--line:light-dark(#d5e0e5,#1b3445);--navy:#071824;--teal:#2fe0cc;--tink:#06302b;--warn:light-dark(#b42318,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"BC",Impact,sans-serif;font-style:italic;font-weight:800;line-height:1.05;margin:0;letter-spacing:.2px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--navy);color:#fff;padding:14px clamp(16px,3vw,28px)}
+header .r{max-width:1400px;margin:0 auto;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+header h1{font-size:34px}header h1 b{color:var(--teal);font-weight:800}
+header p{margin:0;color:#9fb6c3;font-size:14px}
+main{max-width:1400px;margin:0 auto;padding:18px clamp(12px,3vw,28px) 60px;display:grid;grid-template-columns:minmax(0,300px) minmax(0,400px) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:1150px){main{grid-template-columns:minmax(0,1fr) minmax(0,400px)}#col-rot{grid-column:1/-1}}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h2{font-size:24px;margin-bottom:8px}
+label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
+input,select,textarea{width:100%;font-size:16px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);min-height:44px}
+textarea{resize:vertical;min-height:60px}
+.btn{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 14px;font-weight:600;min-height:44px}
+.pri{background:var(--teal);color:var(--tink);border-color:transparent}
+.dark{background:light-dark(var(--navy),#e8f1f4);color:light-dark(#fff,var(--navy));border-color:transparent}
+.btn:disabled{opacity:.55;cursor:default}
+.full{width:100%;margin-top:12px}
+.hint{font-size:12.5px;color:var(--mute);margin:8px 0 0}
+.err{color:var(--warn)}
+.presets{display:grid;gap:8px;margin-top:6px}
+.presets button{text-align:left}
+.presets small{display:block;color:var(--mute);font-weight:500}
+.up{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.up input[type=file]{display:none}
+.ubar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:10px}
+.ubar i{display:block;height:100%;width:0;background:var(--teal);transition:width .2s}
+.vlist{display:grid;gap:8px;margin-top:10px}
+.vitem{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);font-size:13.5px}
+.vitem b{display:block;font-size:14px;overflow-wrap:anywhere}
+.vitem .a{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.vitem .a button{min-height:36px;padding:6px 10px;font-size:13px}
+.vitem .est{color:var(--mute);margin-top:6px}
+.srev{display:grid;gap:10px;padding:16px;overflow:auto}
+.srow{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg)}
+.srow img{width:72px;height:128px;object-fit:cover;border-radius:6px;background:#0b1f2c}
+.srow .g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.srow label{margin:4px 0 2px;font-size:12px}
+.srow input,.srow select{min-height:38px;padding:6px 9px;font-size:14px}
+.srow .ck{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:13px}
+.srow .ck label{display:inline-flex;gap:6px;align-items:center;margin:0;font-weight:500}
+.srow .ck input{width:18px;height:18px;min-height:0}
+@media(max-width:520px){.srow .g{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header><div class="r"><h1>Estúdio de <b>vídeos</b></h1><p>Gera vídeos 9:16 só com cenas das referências Mormaii. Tudo roda aqui no navegador.</p></div></header>
+
+<main>
+<section id="col-ger">
+ <div class="card">
+  <h2>Gerar com IA</h2>
+  <form id="f">
+   <label for="produto">Produto</label><input id="produto" value="Kimono Surf Pro (azul, branco e preto)">
+   <label for="detalhes">Diferenciais</label><textarea id="detalhes">Trançado 420 g/m², 100% algodão, gola em EVA revestida de tecido trançado, calça ripstop de secagem rápida, bordado nos dois ombros, feito no Brasil.</textarea>
+   <label for="oferta">Oferta vigente</label><input id="oferta" value="10x sem juros · Frete grátis · 10% no Pix">
+   <label for="ideia">Ideia ou objetivo</label><textarea id="ideia" placeholder="Ex.: venda direta para faixas coloridas; campanha de volta às aulas; foco em mulheres…"></textarea>
+   <button class="btn pri full" id="go" type="submit">Gerar roteiro</button>
+   <p class="hint" id="gst">A IA escolhe as cenas do catálogo e escreve os textos. Leva uns 20 segundos.</p>
+  </form>
+ </div>
+ <div class="card" style="margin-top:16px">
+  <h2>Modelos prontos</h2>
+  <div class="presets" id="presets"></div>
+ </div>
+ <div class="card" style="margin-top:16px">
+  <h2>Vídeos de referência</h2>
+  <p class="hint" style="margin-top:0">Envie um vídeo novo: o site separa as cenas, a IA classifica cada uma e aprende as fórmulas de texto. As cenas entram no catálogo para todos que usam o estúdio.</p>
+  <div class="up" style="margin-top:10px"><label class="btn pri" for="vfile" style="margin:0;display:inline-flex;align-items:center" id="vbtn">Adicionar vídeo</label><input type="file" id="vfile" accept="video/mp4,video/quicktime,video/webm,video/*"></div>
+  <div class="ubar" id="ubar" hidden><i></i></div>
+  <p class="hint" id="ust"></p>
+  <div class="vlist" id="vlist"></div>
+  <p class="hint" id="ucount"></p>
+ </div>
+</section>
+
+<style>
+.stage{position:sticky;top:12px}
+@media(max-width:760px){.stage{position:static}}
+.screen{position:relative;width:100%;max-width:400px;aspect-ratio:9/16;margin:0 auto;border-radius:16px;overflow:hidden;background:#000}
+canvas{width:100%;height:100%;display:block}
+.load[hidden]{display:none}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:#fff;background:rgba(7,24,36,.75);font-weight:600;text-align:center;padding:20px}
+.ctr{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.bar{height:4px;background:var(--line);border-radius:4px;overflow:hidden;max-width:400px;margin:10px auto 0}
+.bar i{display:block;height:100%;width:0;background:var(--teal)}
+.info{text-align:center;font-size:13px;color:var(--mute);margin-top:8px;min-height:20px}
+</style>
+<section id="col-stage"><div class="stage">
+ <button class="btn pri" id="novo" style="width:100%;max-width:400px;display:block;margin:0 auto 12px;min-height:56px;font-size:17px">✨ Criar vídeo novo</button>
+ <p class="info" id="nst" style="margin:-4px auto 10px;max-width:400px"></p>
+ <div class="screen"><canvas id="cv" width="1080" height="1920" aria-label="Prévia do vídeo"></canvas><div class="load" id="load">Carregando cenas…</div></div>
+ <div class="bar"><i id="prog"></i></div>
+ <div class="ctr">
+  <button class="btn dark" id="play">▶ Assistir</button>
+  <button class="btn pri" id="exp">Exportar vídeo</button>
+ </div>
+ <p class="info" id="info"></p>
+</div></section>
+
+<style>
+.rhead{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+.rhead>div{flex:1 1 160px}
+.rows{display:grid;gap:8px;margin-top:12px}
+.row{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--bg)}
+.row.sel{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal) inset}
+.th{width:54px;height:96px;border-radius:6px;border:0;padding:0;background:#0b1f2c no-repeat;background-size:702px auto}
+.row input[type=text]{min-height:40px;padding:7px 10px;font-weight:600}
+.opts{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:6px;font-size:13px;color:var(--mute)}
+.opts label{display:inline-flex;gap:5px;align-items:center;margin:0;font-weight:500}
+.opts input[type=number]{width:72px;min-height:34px;padding:4px 8px;font-size:14px}
+.opts input[type=checkbox]{width:18px;height:18px;min-height:0}
+.mv{display:flex;flex-direction:column;gap:4px}
+.mv button{width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--panel);padding:0}
+.cardrow{border:1px dashed var(--teal);border-radius:12px;padding:12px;margin-top:8px}
+.cardrow h3{font-size:20px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+dialog{border:0;border-radius:16px;padding:0;width:min(900px,96vw);max-height:88vh;background:var(--panel);color:var(--ink)}
+dialog::backdrop{background:rgba(3,10,15,.7)}
+.dh{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel)}
+.dh h3{font-size:22px;margin-right:auto}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:600;min-height:36px}
+.chip[aria-pressed=true]{background:var(--teal);color:var(--tink);border-color:transparent}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:10px;padding:16px;overflow:auto}
+.pick{border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0;text-align:left;overflow:hidden}
+.pick .th{width:100%;height:auto;aspect-ratio:9/16;border-radius:0;background-size:1300% auto}
+.pick span{display:block;font-size:11.5px;padding:6px;color:var(--mute);line-height:1.3}
+</style>
+<section id="col-rot">
+ <div class="card">
+  <div class="rhead">
+   <div><h2>Roteiro</h2><input id="nome" aria-label="Nome do vídeo" value=""></div>
+   <div><label for="trilha" style="margin-top:0">Trilha</label><select id="trilha"></select></div>
+   <div><label for="eyebrow" style="margin-top:0">Sobretítulo</label><input id="eyebrow"></div>
+  </div>
+  <div class="rows" id="rows"></div>
+  <div class="ctr" style="justify-content:flex-start"><button class="btn" id="add">+ Cena</button><button class="btn" id="copy">Copiar roteiro</button></div>
+  <p class="hint">Use *asteriscos* para pintar uma palavra de turquesa. Ponto final é tirado automaticamente. Os cortes se ajustam à batida da trilha.</p>
+ </div>
+</section>
+</main>
+
+<dialog id="rev"><div class="dh"><h3 id="revt">Cenas do vídeo</h3><button class="btn" id="rclose">Fechar</button></div><p class="hint" style="padding:0 16px">Corrija o que a IA errou. "Texto começa em" é a altura (em % da tela, de cima para baixo) onde começa o texto queimado no vídeo original; o estúdio corta a imagem acima disso. As mudanças salvam sozinhas.</p><div class="srev" id="srev"></div></dialog>
+<dialog id="dlg"><div class="dh"><h3>Escolher cena</h3><div id="cats" style="display:flex;gap:6px;flex-wrap:wrap"></div><button class="btn" id="dclose">Fechar</button></div><div class="pgrid" id="pgrid"></div></dialog>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const W = 1080, H = 1920, FPS = 30, TEAL = '#2fe0cc', NAVY = [7, 24, 36];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ease = x => { x = Math.min(1, Math.max(0, x)); return 1 - (1 - x) ** 3; };
+const CATS = {surf:'Surf', treino:'Treino', atleta:'Atleta', modelo:'Modelo', close:'Close', fabrica:'Fábrica', produto3d:'Produto 3D', infantil:'Infantil', estudio:'Estúdio', ugc:'Depoimento', fim:'Card pronto'};
+let CENAS = [], IDX = {}, TRILHAS = [], AUD = {}, LOGO = null, actx = null, sample = null, downloads = null;
+let BASE = [], USER = [], VIDS = [], db = null, assets = null;   // catálogo base + cenas/vídeos enviados pela equipe
+const t0of = m => m && m.user ? m.start : 0;
+function rebuildCat(){
+  CENAS = [...BASE, ...USER.filter(u => u.usar !== false)];
+  IDX = {}; [...BASE, ...USER].forEach(c => IDX[c.id] = c);
+  $('ucount').textContent = USER.length ? `${USER.filter(u => u.usar !== false).length} cenas novas no catálogo (total ${CENAS.length}).` : '';
+  if ($('dlg').open) renderPick();
+}
+let R = null;        // roteiro atual
+let sel = 0;         // cena selecionada
+
+/* ---------- modelos prontos (os 3 vídeos v3) ---------- */
+const PRESETS = [
+ {nome:'Aguenta o mar, aguenta o tatame', trilha:'momento', eyebrow:'Kimono Surf Pro', cenas:[
+  {cena:'S169',inicio:0,dur:1.6,texto:'AGUENTA O *MAR*',gancho:true},
+  {cena:'S183',inicio:0.6,dur:1.5,texto:'E O *TATAME*',lento:true},
+  {cena:'S179',inicio:0.6,dur:1.1,texto:'TRANÇADO *420 g/m²*',eyebrow:'Gandola 100% algodão'},
+  {cena:'S117',inicio:0,dur:1.1,texto:'GOLA EM *EVA*',eyebrow:'Revestida de tecido trançado'},
+  {cena:'S189',inicio:0,dur:1.1,texto:'BORDADO NOS *OMBROS*'},
+  {cena:'S138',inicio:0,dur:1.3,texto:'DO MAR AO *TATAME*'},
+  {card:true,dur:3.3,fundo:'S139',eyebrow:'Mormaii Jiu-Jitsu',titulo:'SURF PRO',oferta:['10x sem juros','Frete grátis','10% no Pix'],cta:'Compre agora'}]},
+ {nome:'De onde vem seu kimono', trilha:'fotos', eyebrow:'Feito no Brasil', cenas:[
+  {cena:'S187',inicio:0,dur:1.5,texto:'DE ONDE VEM SEU *KIMONO?*',gancho:true},
+  {cena:'S182',inicio:0.5,dur:0.9,texto:'UM *CORTE*'},
+  {cena:'S188',inicio:0,dur:0.9,texto:'UM *PONTO*'},
+  {cena:'S189',inicio:0,dur:1.1,texto:'MIL TREINOS PELA *FRENTE*'},
+  {cena:'S143',inicio:0.2,dur:1.4,texto:'FEITO PRA *AGUENTAR*',eyebrow:'Kimono Surf Pro',lento:true},
+  {cena:'S156',inicio:0,dur:0.75,texto:'*AZUL*',eyebrow:'Kimono Surf Pro'},
+  {cena:'S157',inicio:0,dur:0.75,texto:'*BRANCO*',eyebrow:'Kimono Surf Pro'},
+  {cena:'S158',inicio:0,dur:0.75,texto:'*PRETO*',eyebrow:'Kimono Surf Pro'},
+  {cena:'S162',inicio:0,dur:2.6,texto:''}]},
+ {nome:'Graduou? Faixa nova, kimono novo', trilha:'momento', eyebrow:'Oferta de fim de ano', cenas:[
+  {cena:'S121',inicio:0,dur:1.3,texto:'*GRADUOU?*',gancho:true},
+  {cena:'S122',inicio:0,dur:1.4,texto:'FAIXA NOVA PEDE *KIMONO NOVO*'},
+  {cena:'S002',inicio:1.0,dur:1.2,texto:'*10X* SEM JUROS',lento:true},
+  {cena:'S132',inicio:0,dur:1.0,texto:'*10%* NO PIX'},
+  {cena:'S159',inicio:0,dur:1.0,texto:'FRETE *GRÁTIS*'},
+  {cena:'S156',inicio:0,dur:1.0,texto:'ESCOLHA A SUA *COR*'},
+  {card:true,dur:3.4,fundo:'S158',eyebrow:'Kimono Surf Pro',titulo:'FAIXA NOVA\nPEDE *KIMONO NOVO*',oferta:['10x sem juros','Frete grátis','10% no Pix'],cta:'Compre no site'}]}
+];
+const clone = o => JSON.parse(JSON.stringify(o));
+
+/* ---------- texto ---------- */
+const semPonto = t => String(t || '').split('\n').map(l => l.replace(/\s+$/, '').replace(/\.(\*?)$/, '$1').replace(/\.(\*?)$/, '$1')).join('\n');
+function tokens(t){
+  // palavras; *destaque* pode cobrir uma ou várias palavras ("*KIMONO NOVO*")
+  const out = []; let on = false;
+  semPonto(t).split('\n').forEach((ln, li) => {
+    if (li) out.push({br:true});
+    ln.split(/\s+/).filter(Boolean).forEach(p => {
+      const abre = p.startsWith('*'), fecha = p.length > 1 && p.endsWith('*');
+      out.push({w: p.replace(/\*/g, ''), h: on || abre});
+      if (abre && !fecha) on = true;
+      if (fecha) on = false;
+    });
+  });
+  return out;
+}
+const fHL = px => `italic 800 ${px}px "BC", Impact, sans-serif`;
+const fUI = px => `700 ${px}px "IN", system-ui, sans-serif`;
+
+function layout(ctx, texto, gancho){
+  const toks = tokens(texto), sizes = gancho ? [190,168,148,128] : [138,120,104,90];
+  let lines, size;
+  for (size of sizes){
+    ctx.font = fHL(size); const sp = ctx.measureText(' ').width;
+    lines = [[]]; let w = 0;
+    for (const t of toks){
+      if (t.br){ lines.push([]); w = 0; continue; }
+      const ww = ctx.measureText(t.w).width;
+      if (lines.at(-1).length && w + sp + ww > 940){ lines.push([]); w = 0; }
+      lines.at(-1).push({...t, ww}); w += (w ? sp : 0) + ww;
+    }
+    lines = lines.filter(l => l.length);
+    if (lines.length <= 3) break;
+  }
+  // evita palavra sozinha na última linha
+  if (lines.length > 1 && lines.at(-1).length === 1 && lines.at(-2).length > 2){ lines.at(-1).unshift(lines.at(-2).pop()); }
+  ctx.font = fHL(size); const sp = ctx.measureText(' ').width;
+  return {lines, size, sp};
+}
+
+function drawText(ctx, s, tl, base, gancho, eyebrow){
+  if (!s.texto) return;
+  const L = s._lay || (s._lay = layout(ctx, s.texto, gancho));
+  const alt = Math.round(L.size * 0.94);
+  const topo = gancho ? Math.round(H / 2 - alt * L.lines.length / 2 - 40) : base - alt * L.lines.length;
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 5;
+  ctx.textBaseline = 'top';
+  if (eyebrow && !gancho){
+    const a = Math.min(1, Math.max(0, (tl - 0.05) / 0.2));
+    ctx.globalAlpha = a; ctx.fillStyle = TEAL; ctx.fillRect(70, topo - 40, 52, 5);
+    ctx.font = fUI(31); ctx.fillText(eyebrow.toUpperCase(), 136, topo - 58 + 14 * (1 - ease((tl - 0.08) / 0.22)));
+  }
+  ctx.font = fHL(L.size); let k = 0;
+  L.lines.forEach((ln, i) => {
+    let x = gancho ? (W - (ln.reduce((a, w) => a + w.ww, 0) + L.sp * (ln.length - 1))) / 2 : 66;
+    for (const w of ln){
+      const d = gancho ? 0.05 + 0.11 * k : 0.11 + 0.075 * k, dur = gancho ? 0.16 : 0.22;
+      const p = (tl - d) / dur;
+      if (p > 0){
+        const e = ease(p); ctx.globalAlpha = Math.min(1, p * 1.6); ctx.fillStyle = w.h ? TEAL : '#fff';
+        const y = topo + i * alt - L.size * 0.02;
+        if (gancho){
+          const sc = 0.82 + 0.18 * e; ctx.save(); ctx.translate(x + w.ww / 2, y + L.size / 2); ctx.scale(sc, sc);
+          ctx.fillText(w.w, -w.ww / 2, -L.size / 2); ctx.restore();
+        } else ctx.fillText(w.w, x, y + 46 * (1 - e));
+      }
+      x += w.ww + L.sp; k++;
+    }
+  });
+  ctx.restore();
+}
+
+/* ---------- card final ---------- */
+function drawCard(ctx, s, tl){
+  ctx.save(); ctx.textBaseline = 'top';
+  const tit = semPonto(s.titulo || 'SURF PRO'); const toks = tokens(tit);
+  const size = Math.max(...tit.split('\n').map(l => l.replace(/\*/g, '').length)) < 12 ? 150 : 116;
+  ctx.font = fHL(size); const sp = ctx.measureText(' ').width;
+  const lines = [[]]; let w = 0;
+  for (const t of toks){ if (t.br){ lines.push([]); w = 0; continue; } const ww = ctx.measureText(t.w).width; if (lines.at(-1).length && w + sp + ww > 940){ lines.push([]); w = 0; } lines.at(-1).push({...t, ww}); w += (w ? sp : 0) + ww; }
+  const y0 = 960, alt = Math.round(size * 0.95); let k = 0;
+  if (s.eyebrow){ const a = Math.min(1, tl / 0.2); ctx.globalAlpha = a; ctx.fillStyle = TEAL; ctx.fillRect(70, y0 - 40, 52, 5); ctx.font = fUI(31); ctx.fillText(s.eyebrow.toUpperCase(), 136, y0 - 58); }
+  ctx.font = fHL(size);
+  lines.forEach((ln, i) => { let x = 66; for (const t of ln){ const p = (tl - 0.08 - 0.08 * k) / 0.22; if (p > 0){ ctx.globalAlpha = Math.min(1, p * 1.6); ctx.fillStyle = t.h ? TEAL : '#fff'; ctx.fillText(t.w, x, y0 + i * alt + 46 * (1 - ease(p))); } x += t.ww + sp; k++; } });
+  let y = y0 + lines.length * alt + 36; const tOf = 0.1 + 0.08 * k;
+  const of = (s.oferta || []).filter(Boolean).slice(0, 3);
+  if (of.length){
+    const col = (W - 140) / of.length; ctx.font = fHL(68);
+    const wrap = t => { const ws = t.toUpperCase().split(' '); const out = ['']; for (const p of ws){ const tt = (out.at(-1) + ' ' + p).trim(); if (ctx.measureText(tt).width <= col - 24 || !out.at(-1)) out[out.length - 1] = tt; else out.push(p); } return out.slice(0, 2); };
+    const nl = Math.max(...of.map(o => wrap(o).length));
+    const lp = ease((tl - tOf) / 0.3);
+    ctx.globalAlpha = 0.7; ctx.fillStyle = '#fff'; ctx.fillRect(70, y, (W - 140) * lp, 3);
+    of.forEach((o, i) => { const p = (tl - tOf - 0.08 - 0.09 * i) / 0.22; if (p > 0){ ctx.globalAlpha = Math.min(1, p * 1.6); ctx.fillStyle = i === 1 ? TEAL : '#fff'; wrap(o).forEach((l, j) => ctx.fillText(l, 70 + i * col, y + 22 + j * 64 + 30 * (1 - ease(p)))); } });
+    y += 24 + 64 * nl + 22; ctx.globalAlpha = 0.7; ctx.fillStyle = '#fff'; ctx.fillRect(70, y, (W - 140) * ease((tl - tOf - 0.05) / 0.3), 3); y += 52;
+  }
+  const p = (tl - tOf - 0.4) / 0.28;
+  if (p > 0){
+    ctx.globalAlpha = Math.min(1, p * 1.6); ctx.font = fUI(42); const cta = (s.cta || 'Compre agora').toUpperCase();
+    const tw = ctx.measureText(cta).width, bw = tw + 160, bh = 108, sc = 0.82 + 0.18 * ease(p);
+    ctx.save(); ctx.translate(70 + bw / 2, y + bh / 2); ctx.scale(sc, sc); ctx.translate(-bw / 2, -bh / 2);
+    ctx.fillStyle = TEAL; ctx.beginPath(); ctx.roundRect(0, 0, bw, bh, 16); ctx.fill();
+    ctx.fillStyle = '#06302b'; ctx.textBaseline = 'middle'; ctx.fillText(cta, 48, bh / 2 + 2);
+    ctx.strokeStyle = '#06302b'; ctx.lineWidth = 6; ctx.lineCap = 'round'; const ax = 48 + tw + 26, ay = bh / 2;
+    ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ax + 42, ay); ctx.moveTo(ax + 26, ay - 17); ctx.lineTo(ax + 44, ay); ctx.lineTo(ax + 26, ay + 17); ctx.stroke(); ctx.restore();
+  }
+  ctx.restore();
+}
+
+/* ---------- linha do tempo (cortes na batida) ---------- */
+function timeline(){
+  const tr = TRILHAS.find(t => t.id === R.trilha) || TRILHAS[0];
+  const b = tr.batidas; const grid = []; b.forEach((x, i) => { grid.push(x); if (i < b.length - 1) grid.push((x + b[i + 1]) / 2); });
+  const ds = R.cenas.map(s => { const m = !s.card && IDX[s.cena]; let d = +s.dur || 1; if (m) d = Math.min(d, (m.dur - (+s.inicio || 0)) / (s.lento ? 0.6 : 1) + (m.user ? 0 : 0.6)); return Math.max(0.5, d); });
+  const cuts = []; let acc = 0;
+  for (let i = 0; i < ds.length - 1; i++){
+    acc += ds[i]; let c = acc;
+    if (grid.length){ c = grid.reduce((a, x) => Math.abs(x - acc) < Math.abs(a - acc) ? x : a, grid[0]); }
+    if ((cuts.length ? c - cuts.at(-1) : c) < 0.5) c = acc;
+    cuts.push(c);
+  }
+  const total = Math.min(tr.dur - 0.05, acc + ds.at(-1));
+  const pts = [0, ...cuts, total]; const segs = [];
+  for (let i = 0; i < ds.length; i++) segs.push({i, a:pts[i], b:Math.max(pts[i] + 0.3, pts[i + 1])});
+  return {segs: segs.filter(s => s.a < total), total, tr};
+}
+
+/* ---------- vídeos ---------- */
+const POOL = new Map();
+function vid(id){
+  if (POOL.has(id)) return POOL.get(id);
+  const m = IDX[id]; const v = document.createElement('video'); v.src = m && m.user ? m.url : `clips/${id}.mp4`; v.muted = true; v.playsInline = true; v.preload = 'auto'; v.crossOrigin = 'anonymous';
+  POOL.set(id, v); return v;
+}
+const seek = (v, t) => new Promise(r => { if (Math.abs(v.currentTime - t) < 0.02 && v.readyState >= 2) return r(); const done = () => { v.removeEventListener('seeked', done); r(); }; v.addEventListener('seeked', done); v.currentTime = t; setTimeout(done, 3000); });
+const ready = v => new Promise(r => { if (v.readyState >= 2) return r(); const ok = () => { v.removeEventListener('loadeddata', ok); r(); }; v.addEventListener('loadeddata', ok); setTimeout(ok, 8000); });
+
+/* ---------- desenho de um quadro ---------- */
+const cv = $('cv'), ctx = cv.getContext('2d');
+function frame(seg, s, tl, idx){
+  const dur = seg.b - seg.a;
+  if (s.card){
+    const f = s.fundo || 'S139', v = vid(f), soco = 1 + 0.08 * (1 - ease(tl / 0.22)), sc = (1 + 0.05 * tl / Math.max(dur, 1)) * soco;
+    if (IDX[f] && IDX[f].user) drawUser(v, IDX[f], sc, false);
+    else { ctx.save(); ctx.translate(W / 2, 0); ctx.scale(sc, sc); ctx.translate(-W / 2, 0); ctx.drawImage(v, 0, 0, W, H); ctx.restore(); }
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    [[0,.88],[.055,.72],[.13,.3],[.2,.1],[.3,.2],[.44,.95],[.5,1],[1,1]].forEach(([o, a]) => g.addColorStop(o, `rgba(7,24,36,${a})`));
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    drawCard(ctx, s, tl); drawLogo(); return;
+  }
+  const m = IDX[s.cena] || {modo:'leve'};
+  const v = vid(s.cena);
+  if (m.modo === 'fim'){ ctx.drawImage(v, 0, 0, W, H); return; }
+  const soco = idx > 0 ? 1 + 0.09 * (1 - ease(tl / 0.2)) : 1, sc = (1 + 0.07 * tl / Math.max(dur, 0.5)) * soco;
+  const ay = m.modo === 'cobre' ? H / 2 : 0;
+  if (m.user) drawUser(v, m, sc, true);
+  else { ctx.save(); ctx.translate(W / 2, ay); ctx.scale(sc, sc); ctx.translate(-W / 2, -ay); ctx.drawImage(v, 0, 0, W, H); ctx.restore(); }
+  if (m.modo === 'cobre' && !m.user){ ctx.fillStyle = '#071824'; ctx.fillRect(0, H * 0.6, W, H * 0.4); }
+  if (s.gancho){ const g = ctx.createLinearGradient(0, 0, 0, H); [[0,0],[.3,.12],[.5,.3],[.7,.12],[1,0]].forEach(([o, a]) => g.addColorStop(o, `rgba(7,24,36,${a})`)); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
+  drawText(ctx, s, tl, m.modo === 'cobre' ? 1390 : 1420, !!s.gancho, s.eyebrow || R.eyebrow);
+  drawLogo();
+}
+/* cenas enviadas pela equipe: enquadramento, cor e faixa feitos aqui no canvas */
+const GL = [[0,.88],[.055,.72],[.13,.25],[.2,0],[.46,0],[.62,.62],[.8,.82],[1,.88]];
+const GC = [[0,.88],[.055,.72],[.13,.25],[.2,0],[.40,0],[.52,.88],[.575,1],[1,1]];
+function enquadramento(m){
+  const limpo = Math.min(1, Math.max(0.3, +m.limpo || 1));
+  let s0 = limpo < 0.98 ? 1 / (limpo - 0.02) : 1, modo = 'leve';
+  if (s0 > 1.6){ s0 = 1; modo = 'cobre'; }
+  if (m.logo) s0 = Math.max(s0, 1.42);
+  return {s0, modo};
+}
+function drawUser(v, m, sc, comFaixa){
+  const vw = v.videoWidth || 1080, vh = v.videoHeight || 1920, base = Math.max(W / vw, H / vh);
+  const {s0, modo} = enquadramento(m), S = base * s0 * sc, dw = vw * S, dh = vh * S;
+  let dx = (W - dw) / 2;
+  if (m.logo) dx = Math.max(W - dw, Math.min(dx, -0.29 * dw));      // logo antigo (canto esquerdo) fora do quadro
+  const topoCover = (H - vh * base) / 2;
+  const dy = modo === 'cobre' ? (H - dh) / 2 : topoCover * s0 * sc;
+  ctx.save(); ctx.filter = `brightness(${(+m.ganho || 1).toFixed(2)}) contrast(1.12) saturate(1.18)`;
+  ctx.drawImage(v, dx, dy, dw, dh); ctx.restore();
+  if (comFaixa){
+    const g = ctx.createLinearGradient(0, 0, 0, H); (modo === 'cobre' ? GC : GL).forEach(([o, a]) => g.addColorStop(o, `rgba(7,24,36,${a})`));
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  }
+  m.modo = modo;
+}
+function drawLogo(){ if (LOGO){ const w = 150, h = w * LOGO.height / LOGO.width; ctx.drawImage(LOGO, 62, 64, w, h); } }
+
+/* ---------- reprodução ---------- */
+let playing = null;
+function stop(){
+  if (!playing) return;
+  cancelAnimationFrame(playing.raf); playing.srcs.forEach(s => { try { s.stop(); } catch {} });
+  POOL.forEach(v => v.pause()); const p = playing; playing = null; $('play').textContent = '▶ Assistir';
+  p.done && p.done();
+}
+async function play(record){
+  stop();
+  if (!actx) actx = new AudioContext();
+  await actx.resume();
+  R.cenas.forEach(s => delete s._lay);
+  const T = timeline();
+  $('info').textContent = 'Preparando as cenas…';
+  // prepara cada cena no ponto de início
+  for (const seg of T.segs){
+    const s = R.cenas[seg.i];
+    if (s.card){ const f = s.fundo || 'S139', v = vid(f); await ready(v); await seek(v, t0of(IDX[f]) + 0.4); continue; }
+    const v = vid(s.cena); await ready(v); v.playbackRate = s.lento ? 0.6 : 1; await seek(v, t0of(IDX[s.cena]) + (+s.inicio || 0));
+  }
+  await document.fonts.ready;
+  const master = actx.createGain(); master.connect(actx.destination);
+  let dest = null; if (record){ dest = actx.createMediaStreamDestination(); master.connect(dest); }
+  const t0 = actx.currentTime + 0.2, srcs = [];
+  const add = (buf, at, gain) => { const s = actx.createBufferSource(); s.buffer = buf; const g = actx.createGain(); g.gain.value = gain; s.connect(g).connect(master); s.start(t0 + Math.max(0, at)); srcs.push(s); return {s, g}; };
+  const mus = add(AUD[T.tr.id], 0, 0.85);
+  mus.g.gain.setValueAtTime(0.85, t0 + T.total - 0.8); mus.g.gain.linearRampToValueAtTime(0, t0 + T.total);
+  T.segs.slice(1).forEach(seg => add(AUD.whoosh, seg.a - 0.2, 0.22));
+  const ci = T.segs.find(seg => R.cenas[seg.i].card); if (ci) add(AUD.impacto, ci.a, 0.5);
+  let rec = null, chunks = [], mime = '';
+  if (record){
+    const stream = cv.captureStream(FPS); dest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
+    mime = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) || '';
+    rec = new MediaRecorder(stream, {mimeType: mime, videoBitsPerSecond: 9e6, audioBitsPerSecond: 160000});
+    rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+  }
+  const fim = new Promise(res => {
+    playing = {srcs, raf: 0, done: res};
+    $('play').textContent = '■ Parar';
+    let atual = -1;
+    const loop = () => {
+      const t = actx.currentTime - t0;
+      if (t >= T.total){ $('prog').style.width = '100%'; stop(); return; }
+      if (t >= 0){
+        const seg = T.segs.find(x => t >= x.a && t < x.b) || T.segs.at(-1);
+        if (seg.i !== atual){
+          if (atual >= 0){ const ps = R.cenas[atual]; if (!ps.card) vid(ps.cena).pause(); }
+          atual = seg.i; const s = R.cenas[atual]; if (!s.card) vid(s.cena).play().catch(() => {});
+          hilite(atual);
+        }
+        frame(seg, R.cenas[seg.i], t - seg.a, T.segs.indexOf(seg));
+        $('prog').style.width = (t / T.total * 100) + '%';
+      }
+      playing.raf = requestAnimationFrame(loop);
+    };
+    if (rec) rec.start(250);
+    playing.raf = requestAnimationFrame(loop);
+  });
+  $('info').textContent = record ? 'Gravando o vídeo em tempo real…' : `${T.total.toFixed(1)} s · ${T.segs.length} cenas · ${T.tr.nome} (${T.tr.bpm} BPM)`;
+  await fim;
+  if (rec){ await new Promise(r => { rec.onstop = r; rec.stop(); }); return new Blob(chunks, {type: mime.split(';')[0] || 'video/webm'}); }
+}
+
+/* quadro parado da cena selecionada (para editar) */
+async function still(i){
+  if (playing || !R.cenas[i]) return;
+  R.cenas.forEach(s => delete s._lay);
+  const T = timeline(), seg = T.segs.find(x => x.i === i) || T.segs[0]; const s = R.cenas[seg.i];
+  const v = s.card ? vid(s.fundo || 'S139') : vid(s.cena);
+  await ready(v); await seek(v, s.card ? t0of(IDX[s.fundo || 'S139']) + 0.4 : t0of(IDX[s.cena]) + (+s.inicio || 0) + Math.min(0.4, (seg.b - seg.a) / 2));
+  await document.fonts.ready;
+  if (playing) return;
+  frame(seg, s, 1.6, T.segs.indexOf(seg));
+  $('prog').style.width = (seg.a / T.total * 100) + '%';
+  $('info').textContent = `${T.total.toFixed(1)} s · ${T.segs.length} cenas · ${T.tr.nome} (${T.tr.bpm} BPM)`;
+}
+
+/* ---------- editor ---------- */
+function thumbStyle(id){ const m = IDX[id]; if (m && m.user) return /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(m.thumb || '') ? `background-image:url(${m.thumb});background-size:cover;background-position:center` : 'background:#0b1f2c'; const k = BASE.findIndex(c => c.id === id); if (k < 0) return ''; const col = k % 13, row = Math.floor(k / 13); return `background-image:url(miniaturas.jpg);background-size:1300% auto;background-position:${col / 12 * 100}% ${row / (Math.ceil(BASE.length / 13) - 1) * 100}%`; }
+function renderRows(){
+  $('nome').value = R.nome || ''; $('eyebrow').value = R.eyebrow || ''; $('trilha').value = R.trilha;
+  $('rows').innerHTML = R.cenas.map((s, i) => s.card ? `
+   <div class="cardrow" data-i="${i}"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>Card final</h3><div style="display:flex;gap:6px"><button class="btn" data-up="${i}" aria-label="Subir">↑</button><button class="btn" data-del="${i}">Remover</button></div></div>
+    <label>Título (Enter quebra linha)</label><textarea data-k="titulo" rows="2">${esc(s.titulo)}</textarea>
+    <label>Oferta (até 3 itens)</label><div class="g3">${[0,1,2].map(j => `<input data-of="${j}" value="${esc((s.oferta || [])[j])}" aria-label="Oferta ${j + 1}">`).join('')}</div>
+    <div class="g3"><div><label>Botão</label><input data-k="cta" value="${esc(s.cta)}"></div><div><label>Sobretítulo</label><input data-k="eyebrow" value="${esc(s.eyebrow)}"></div><div><label>Fundo</label><button class="btn" style="width:100%" data-pick="${i}">${esc(s.fundo || 'S139')}</button></div></div>
+    <div class="opts"><label>Duração <input type="number" step="0.1" min="1.5" max="5" data-k="dur" value="${s.dur}"></label></div></div>` : `
+   <div class="row ${i === sel ? 'sel' : ''}" data-i="${i}">
+    <button class="th" data-pick="${i}" style="${thumbStyle(s.cena)}" aria-label="Trocar cena ${esc(s.cena)}"></button>
+    <div>
+     <input type="text" data-k="texto" value="${esc(s.texto)}" placeholder="${IDX[s.cena]?.modo === 'fim' ? 'Card pronto (sem texto)' : 'Texto na tela'}" aria-label="Texto da cena ${i + 1}">
+     <div class="opts"><span>${esc(s.cena)} · ${esc(IDX[s.cena]?.desc || '')}</span></div>
+     <div class="opts">
+      <label>Duração <input type="number" step="0.1" min="0.5" max="3" data-k="dur" value="${s.dur}"></label>
+      <label><input type="checkbox" data-k="lento" ${s.lento ? 'checked' : ''}> Câmera lenta</label>
+      ${i === 0 ? `<label><input type="checkbox" data-k="gancho" ${s.gancho ? 'checked' : ''}> Gancho no centro</label>` : ''}
+     </div>
+    </div>
+    <div class="mv"><button data-up="${i}" aria-label="Subir">↑</button><button data-dn="${i}" aria-label="Descer">↓</button><button data-del="${i}" aria-label="Remover">✕</button></div>
+   </div>`).join('');
+}
+function hilite(i){ document.querySelectorAll('.row').forEach(r => r.classList.toggle('sel', +r.dataset.i === i)); }
+let tStill = 0;
+const refresh = i => { clearTimeout(tStill); tStill = setTimeout(() => still(i ?? sel), 120); };
+$('rows').addEventListener('input', e => {
+  const el = e.target, box = el.closest('[data-i]'); if (!box) return; const i = +box.dataset.i, s = R.cenas[i];
+  if (el.dataset.of !== undefined){ s.oferta = s.oferta || []; s.oferta[+el.dataset.of] = el.value; }
+  else if (el.dataset.k){ const k = el.dataset.k; s[k] = el.type === 'checkbox' ? el.checked : el.type === 'number' ? +el.value : el.value; }
+  delete s._lay; sel = i; refresh(i);
+});
+$('rows').addEventListener('click', e => {
+  const b = e.target.closest('button'); const box = e.target.closest('[data-i]');
+  if (!b){ if (box){ sel = +box.dataset.i; hilite(sel); refresh(sel); } return; }
+  if (b.dataset.pick !== undefined) return openPick(+b.dataset.pick);
+  const C = R.cenas;
+  if (b.dataset.up !== undefined){ const i = +b.dataset.up; if (i > 0){ [C[i - 1], C[i]] = [C[i], C[i - 1]]; sel = i - 1; } }
+  if (b.dataset.dn !== undefined){ const i = +b.dataset.dn; if (i < C.length - 1){ [C[i + 1], C[i]] = [C[i], C[i + 1]]; sel = i + 1; } }
+  if (b.dataset.del !== undefined){ C.splice(+b.dataset.del, 1); sel = Math.max(0, Math.min(sel, C.length - 1)); }
+  C.forEach((s, k) => { if (k > 0) delete s.gancho; });
+  renderRows(); refresh(sel);
+});
+$('add').onclick = () => { const ci = R.cenas.findIndex(s => s.card || IDX[s.cena]?.modo === 'fim'); const s = {cena:'S156', inicio:0, dur:1.0, texto:'NOVA *CENA*'}; if (ci >= 0) R.cenas.splice(ci, 0, s); else R.cenas.push(s); sel = ci >= 0 ? ci : R.cenas.length - 1; renderRows(); openPick(sel); };
+$('nome').oninput = e => R.nome = e.target.value;
+$('eyebrow').oninput = e => { R.eyebrow = e.target.value; refresh(); };
+$('trilha').onchange = e => { R.trilha = e.target.value; refresh(); };
+$('copy').onclick = async e => { const t = e.target; try { await navigator.clipboard.writeText(JSON.stringify(R, (k, v) => k === '_lay' ? undefined : v, 1)); t.textContent = 'Copiado'; } catch { t.textContent = 'Não deu para copiar'; } setTimeout(() => t.textContent = 'Copiar roteiro', 1600); };
+
+/* seletor de cenas */
+let pickFor = 0, pickCat = '';
+function openPick(i){ pickFor = i; renderPick(); $('dlg').showModal(); }
+function renderPick(){
+  const forCard = R.cenas[pickFor]?.card;
+  $('cats').innerHTML = ['', ...Object.keys(CATS)].map(c => `<button class="chip" data-c="${c}" aria-pressed="${pickCat === c}">${c ? CATS[c] : 'Todas'}</button>`).join('');
+  $('pgrid').innerHTML = CENAS.filter(c => (!pickCat || c.cat === pickCat) && (!forCard || c.modo !== 'fim')).map(c => `<button class="pick" data-id="${c.id}"><div class="th" style="${thumbStyle(c.id)}"></div><span>${esc(c.id)} · ${esc(c.desc)}</span></button>`).join('');
+}
+$('cats').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; pickCat = b.dataset.c; renderPick(); };
+$('pgrid').onclick = e => { const b = e.target.closest('[data-id]'); if (!b) return; const s = R.cenas[pickFor]; if (s.card) s.fundo = b.dataset.id; else { s.cena = b.dataset.id; s.inicio = 0; } $('dlg').close(); sel = pickFor; renderRows(); refresh(sel); };
+$('dclose').onclick = () => $('dlg').close();
+
+/* ---------- botões ---------- */
+$('play').onclick = () => playing ? stop() : play(false).catch(err => { $('info').textContent = 'Não deu para tocar: ' + err.message; });
+$('exp').onclick = async () => {
+  if (playing) stop();
+  const b = $('exp'); b.disabled = true; b.textContent = 'Gravando…';
+  try {
+    const blob = await play(true);
+    const ext = blob.type.includes('mp4') ? 'mp4' : 'webm';
+    const nome = (R.nome || 'video').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'video';
+    if (!downloads){ $('info').textContent = `Vídeo gravado (${(blob.size / 1e6).toFixed(1)} MB, ${ext}), mas o download só funciona com a página aberta no claude.ai.`; return; }
+    $('info').textContent = `Vídeo pronto (${(blob.size / 1e6).toFixed(1)} MB). Confirme para baixar.`;
+    await downloads.save({filename: `${nome}.${ext}`, data: blob});
+    $('info').textContent = `Vídeo salvo: ${nome}.${ext}` + (ext === 'webm' ? ' (este navegador grava em WebM; o Instagram e o TikTok aceitam, ou converta para MP4).' : '');
+  } catch (err) {
+    $('info').textContent = err?.code === 'declined' ? 'Download cancelado.' : 'Não deu para exportar: ' + (err?.message || err?.code || 'erro');
+  } finally { b.disabled = false; b.textContent = 'Exportar vídeo'; }
+};
+
+/* ---------- IA ---------- */
+let HIST = [];
+const TIPOS = ['Lifestyle mar e tatame', 'Oferta/data', 'Raio X do produto (detalhes técnicos)', 'Escolha a cor', 'Origem e fábrica', 'Narrativa de atleta/treino', 'Prova de resistência (quedas e treino pesado)', 'Pergunta e resposta'];
+function historico(){
+  if (!HIST.length) return '';
+  const uso = {}; HIST.forEach(h => (h.cenas || []).forEach(c => uso[c] = (uso[c] || 0) + 1));
+  const top = Object.entries(uso).sort((a, b) => b[1] - a[1]).slice(0, 20).map(([c, n]) => `${c}(${n}x)`).join(', ');
+  const ult = HIST[0];
+  return `HISTÓRICO DE VÍDEOS JÁ CRIADOS (o novo TEM que ser diferente de todos)
+${HIST.slice(0, 15).map(h => `- "${h.nome}" | ângulo: ${h.tipo || '?'} | gancho: ${h.gancho} | textos: ${(h.textos || []).join(' / ')} | trilha: ${h.trilha}`).join('\n')}
+Cenas mais usadas (evite): ${top}
+Regras de variedade: gancho e tipo de gancho diferentes de todos acima; não repita nenhuma frase; no máximo 2 cenas iguais às do último vídeo (${(ult.cenas || []).join(', ')}); trilha diferente de "${ult.trilha}"; ângulo diferente dos 3 últimos.
+
+`;
+}
+function prompt(foco){
+  const v = id => $(id).value.trim();
+  const cat = CENAS.filter(c => c.cat !== 'ugc').map(c => `${c.id}|${c.cat}|${c.dur}s|${c.desc}`).join('\n');
+  const refs = VIDS.filter(x => x.estilo).slice(0, 8).map(x => `- ${x.nome}: ${x.estilo}`).join('\n');
+  return `Você monta vídeos verticais de 9 a 11 segundos para anúncios da Mormaii Jiu-Jitsu, usando SÓ cenas de um catálogo. Escreva um roteiro novo.
+
+PEDIDO
+- Produto: ${v('produto')}
+- Diferenciais (únicas especificações permitidas): ${v('detalhes')}
+- Oferta vigente: ${v('oferta') || 'nenhuma'}
+- Ideia/objetivo: ${v('ideia') || 'venda direta'}
+
+REGRAS
+- 6 a 8 cenas de imagem + 1 card final. Soma das durações entre 9 e 11 s.
+- Cena 1 é o gancho: frase curta e forte (pergunta ou provocação), "gancho": true, 1,2 a 1,6 s.
+- Demais cenas: 0,7 a 1,5 s; texto curto (máx. 5 palavras), CAIXA ALTA, sem ponto final. Marque 1 palavra-chave com *asteriscos*.
+- Uma ideia por cena; a imagem tem que combinar com o texto. Não repita a mesma cena.
+- Use "lento": true em 1 ou 2 cenas de queda/projeção/ação.
+- Oferta: só a informada, em no máximo 3 itens curtos. Sem oferta → card sem oferta.
+- Nunca invente números, prêmios, depoimentos ou especificações. Não use cenas da categoria "fim" no meio do vídeo.
+- Final: um card {"card":true} com titulo (pode quebrar com \\n e marcar *palavra*), oferta, cta e fundo (id de cena com produto ou atleta, nunca "fim"). OU use um card pronto da categoria "fim" como última cena.
+- Trilha: "momento" (112 BPM, energia média), "fotos" (136 BPM, mais rápida) ou "sinta" (calma).
+
+${historico()}${foco ? `FOCO DESTE VÍDEO: use principalmente estas cenas recém-enviadas: ${foco.join(', ')}.\n\n` : ''}Escolha um ÂNGULO entre: ${TIPOS.join('; ')}.\n\n${refs ? `REFERÊNCIAS NOVAS ENVIADAS PELA EQUIPE (use como inspiração de gancho, ritmo e fórmula de texto; nunca copie a frase igual)\n${refs}\n\nPrefira usar as cenas com id começando por U quando combinarem com a ideia: são as mais recentes.\n\n` : ''}CATÁLOGO (id|categoria|duração máx|descrição)
+${cat}
+
+RESPOSTA: só JSON válido:
+{"nome":"nome curto","angulo":"um dos ângulos","trilha":"momento|fotos|sinta","eyebrow":"sobretítulo curto","cenas":[{"cena":"S123","inicio":0,"dur":1.4,"texto":"TEXTO COM *DESTAQUE*","gancho":true},{"cena":"S045","inicio":0,"dur":1.0,"texto":"...","lento":true},{"card":true,"dur":3.3,"fundo":"S139","eyebrow":"...","titulo":"SURF PRO","oferta":["...","...","..."],"cta":"Compre agora"}]}`;
+}
+function valida(j){
+  const ok = {angulo: String(j.angulo || ''), nome: String(j.nome || 'Vídeo gerado'), trilha: TRILHAS.some(t => t.id === j.trilha) ? j.trilha : 'momento', eyebrow: String(j.eyebrow || ''), cenas: []};
+  for (const s of (j.cenas || [])){
+    if (s.card){ ok.cenas.push({card:true, dur: Math.min(4, Math.max(2.5, +s.dur || 3.3)), fundo: IDX[s.fundo] && IDX[s.fundo].modo !== 'fim' ? s.fundo : 'S139', eyebrow: String(s.eyebrow || ''), titulo: String(s.titulo || 'SURF PRO'), oferta: Array.isArray(s.oferta) ? s.oferta.map(String).slice(0, 3) : [], cta: String(s.cta || 'Compre agora')}); continue; }
+    if (!IDX[s.cena]) continue;
+    const m = IDX[s.cena];
+    ok.cenas.push({cena: s.cena, inicio: Math.max(0, Math.min(+s.inicio || 0, m.dur - 0.5)), dur: Math.min(3, Math.max(0.5, +s.dur || 1)), texto: m.modo === 'fim' ? '' : String(s.texto || ''), lento: !!s.lento, gancho: ok.cenas.length === 0 && !!s.gancho, ...(s.eyebrow ? {eyebrow: String(s.eyebrow)} : {})});
+  }
+  if (ok.cenas.length < 3) throw new Error('roteiro curto');
+  return ok;
+}
+async function gera(st, foco){
+  const r = await sample(prompt(foco), {modelTier: 'default', cache: false, onText: ({text}) => st.textContent = `Escrevendo o roteiro… ${text.length} caracteres`});
+  const t = r.text, a = t.indexOf('{'), z = t.lastIndexOf('}');
+  const novo = valida(JSON.parse(t.slice(a, z + 1)));
+  stop(); R = novo; sel = 0; renderRows(); refresh(0);
+  const im = R.cenas.filter(s => !s.card);
+  const h = {nome: R.nome, tipo: R.angulo || '', trilha: R.trilha, gancho: semPonto(im[0]?.texto || '').replace(/\*/g, ''), textos: im.map(s => semPonto(s.texto).replace(/\*/g, '')).filter(Boolean),
+             cenas: R.cenas.map(s => s.card ? s.fundo : s.cena), roteiro: JSON.stringify(R, (k, v) => k === '_lay' ? undefined : v), criado: Date.now()};
+  if (db) db.collection('historico').add(h).catch(() => {}); else HIST.unshift(h);
+  return R;
+}
+const msgErro = err => err?.code === 'not_granted' ? 'Permita o uso do Claude nesta página para gerar.' : err?.code === 'rate_limited' ? 'Limite de uso atingido. Tente de novo em instantes.' : 'Não deu para gerar. Tente de novo.';
+$('f').addEventListener('submit', async e => {
+  e.preventDefault(); const st = $('gst');
+  if (!sample){ st.className = 'hint err'; st.textContent = 'A IA só funciona com a página aberta no claude.ai.'; return; }
+  const b = $('go'); b.disabled = true; b.textContent = 'Gerando…'; st.className = 'hint'; st.textContent = 'Escolhendo cenas e escrevendo os textos…';
+  try { await gera(st); st.textContent = 'Roteiro pronto. Clique em Assistir, ajuste o que quiser e exporte.'; }
+  catch (err) { st.className = 'hint err'; st.textContent = msgErro(err); }
+  finally { b.disabled = false; b.textContent = 'Gerar roteiro'; }
+});
+async function criarNovo(foco){
+  const st = $('nst'), b = $('novo');
+  if (!sample){ st.className = 'info err'; st.textContent = 'A IA só funciona com a página aberta no claude.ai. Use um modelo pronto para testar.'; return; }
+  b.disabled = true; b.textContent = 'Criando…'; st.className = 'info';
+  st.textContent = foco ? 'Vídeo novo de referência recebido: criando um vídeo com as cenas dele…' : `Procurando nas ${CENAS.length} cenas e comparando com ${HIST.length} vídeos já criados…`;
+  try {
+    await gera(st, foco);
+    st.textContent = `Pronto: "${R.nome}"${R.angulo ? ' · ' + R.angulo : ''}. Clique em Assistir ou Exportar.`;
+    return true;
+  } catch (err) { st.className = 'info err'; st.textContent = msgErro(err); }
+  finally { b.disabled = false; b.textContent = '✨ Criar vídeo novo'; }
+}
+$('novo').onclick = async () => { if (!actx) actx = new AudioContext(); actx.resume().catch(() => {}); if (await criarNovo()) play(false).catch(() => {}); };
+
+/* produto, oferta e ideia ficam salvos para o botão */
+let tCfg = 0;
+['produto', 'detalhes', 'oferta', 'ideia'].forEach(id => $(id).addEventListener('input', () => { clearTimeout(tCfg); tCfg = setTimeout(() => db && db.doc('config/padrao').set({produto: $('produto').value, detalhes: $('detalhes').value, oferta: $('oferta').value, ideia: $('ideia').value}).catch(() => {}), 600); }));
+
+/* ---------- carga ---------- */
+async function carregaAudio(nome, url){ const r = await fetch(url); AUD[nome] = await (actx || (actx = new AudioContext())).decodeAudioData(await r.arrayBuffer()); }
+(async () => {
+  try {
+    [BASE, TRILHAS] = await Promise.all([fetch('cenas.json').then(r => r.json()), fetch('audio/trilhas.json').then(r => r.json())]);
+    rebuildCat();
+    $('trilha').innerHTML = TRILHAS.map(t => `<option value="${esc(t.id)}">${esc(t.nome)} · ${t.bpm} BPM</option>`).join('');
+    $('presets').innerHTML = PRESETS.map((p, i) => `<button class="btn" data-p="${i}">${esc(p.nome)}<small>${p.cenas.length} cenas · ${esc(p.eyebrow)}</small></button>`).join('');
+    $('presets').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; stop(); R = clone(PRESETS[+b.dataset.p]); sel = 0; renderRows(); refresh(0); };
+    LOGO = await new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = 'logo_mormaii.png'; });
+    await Promise.all([...TRILHAS.map(t => carregaAudio(t.id, `audio/${t.id}.mp3`)), carregaAudio('whoosh', 'audio/whoosh.wav'), carregaAudio('impacto', 'audio/impacto.wav')]);
+    R = clone(PRESETS[0]); renderRows();
+    await document.fonts.load(fHL(100)); await document.fonts.load(fUI(30));
+    await still(0);
+    $('load').hidden = true;
+  } catch (err) { $('load').textContent = 'Não deu para carregar o estúdio. Recarregue a página.'; }
+})();
+
+/* ================= vídeos de referência enviados pela equipe ================= */
+const CAT_LIST = ['surf','treino','atleta','modelo','close','fabrica','produto3d','infantil','estudio','ugc','fim'];
+const espera = (el, ev) => new Promise(r => el.addEventListener(ev, r, {once:true}));
+function setU(msg, p, err){ $('ust').textContent = msg; $('ust').className = 'hint' + (err ? ' err' : ''); $('ubar').hidden = p == null; if (p != null) $('ubar').querySelector('i').style.width = Math.round(p * 100) + '%'; }
+
+async function abreVideo(blob){
+  const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = URL.createObjectURL(blob);
+  await espera(v, 'loadedmetadata'); if (v.readyState < 2) await Promise.race([espera(v, 'loadeddata'), new Promise(r => setTimeout(r, 4000))]);
+  return v;
+}
+// vídeo grande: recompacta para 720x1280 tocando num canvas (tempo real, sem áudio)
+async function compacta(file){
+  const v = await abreVideo(file); const c = document.createElement('canvas'); c.width = 720; c.height = 1280; const x = c.getContext('2d');
+  const mime = ['video/mp4;codecs=avc1.42E01E', 'video/webm;codecs=vp9', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m));
+  const rec = new MediaRecorder(c.captureStream(30), {mimeType: mime, videoBitsPerSecond: 4e6}); const ch = [];
+  rec.ondataavailable = e => e.data.size && ch.push(e.data);
+  const base = Math.max(720 / v.videoWidth, 1280 / v.videoHeight), dw = v.videoWidth * base, dh = v.videoHeight * base;
+  let raf; const draw = () => { x.drawImage(v, (720 - dw) / 2, (1280 - dh) / 2, dw, dh); setU(`Compactando o vídeo… ${Math.round(v.currentTime)} de ${Math.round(v.duration)} s`, v.currentTime / v.duration * 0.25); raf = requestAnimationFrame(draw); };
+  rec.start(500); draw(); await v.play(); await espera(v, 'ended'); cancelAnimationFrame(raf);
+  await new Promise(r => { rec.onstop = r; rec.stop(); });
+  return new Blob(ch, {type: mime.split(';')[0]});
+}
+// encontra os cortes comparando quadros pequenos a cada 0,12 s
+async function cortes(v){
+  const d = v.duration, step = 0.12, c = document.createElement('canvas'); c.width = 36; c.height = 64;
+  const x = c.getContext('2d', {willReadFrequently: true}); let prev = null; const pts = [];
+  for (let t = 0.02; t < d; t += step){
+    await seek(v, t); x.drawImage(v, 0, 0, 36, 64);
+    const p = x.getImageData(0, 0, 36, 64).data, g = new Float32Array(36 * 64);
+    for (let i = 0; i < g.length; i++) g[i] = 0.3 * p[i * 4] + 0.59 * p[i * 4 + 1] + 0.11 * p[i * 4 + 2];
+    if (prev){ let s = 0; for (let i = 0; i < g.length; i++) s += Math.abs(g[i] - prev[i]); pts.push({t, d: s / g.length}); }
+    prev = g; setU(`Procurando os cortes… ${Math.round(t)} de ${Math.round(d)} s`, 0.25 + 0.35 * t / d);
+  }
+  const ds = pts.map(p => p.d), mu = ds.reduce((a, b) => a + b, 0) / Math.max(1, ds.length);
+  const sd = Math.sqrt(ds.reduce((a, b) => a + (b - mu) ** 2, 0) / Math.max(1, ds.length));
+  const lim = Math.max(16, mu + 2.2 * sd); const cs = [0];
+  pts.forEach(p => { if (p.d > lim && p.t - cs.at(-1) >= 0.45 && d - p.t >= 0.35) cs.push(+(p.t - step / 2).toFixed(2)); });
+  cs.push(+d.toFixed(2));
+  const cenas = []; for (let i = 0; i < cs.length - 1; i++) if (cs[i + 1] - cs[i] >= 0.35) cenas.push({start: cs[i], end: cs[i + 1]});
+  return cenas;
+}
+async function quadro(v, t, w, h, q){
+  await seek(v, t); const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+  const base = Math.max(w / v.videoWidth, h / v.videoHeight), dw = v.videoWidth * base, dh = v.videoHeight * base;
+  x.drawImage(v, (w - dw) / 2, (h - dh) / 2, dw, dh);
+  const p = x.getImageData(0, 0, w, h).data; let l = 0; for (let i = 0; i < p.length; i += 16) l += 0.3 * p[i] + 0.59 * p[i + 1] + 0.11 * p[i + 2];
+  l = l / (p.length / 16) / 255;
+  return {blob: await new Promise(r => c.toBlob(r, 'image/jpeg', q)), url: c.toDataURL('image/jpeg', 0.6), luz: l};
+}
+const soJSON = t => { const a = t.search(/[\[{]/), z = Math.max(t.lastIndexOf('}'), t.lastIndexOf(']')); return JSON.parse(t.slice(a, z + 1)); };
+async function classifica(imgs, ofs){
+  const r = await sample(`Estas ${imgs.length} imagens são o quadro do meio de cenas de um vídeo de anúncio de kimono de jiu-jitsu (imagem 1 = cena ${ofs + 1}, e assim por diante). Para CADA imagem, responda:
+- cat: uma de ${CAT_LIST.join(', ')} (fim = card final com logo/preço/botão; estudio = modelo em fundo liso colorido; produto3d = kimono sem pessoa)
+- desc: descrição em até 8 palavras, em português, do que aparece (cor do kimono, ação, lugar)
+- texto: altura onde COMEÇA texto ou grafismo sobreposto (legenda, título, botão), como fração de 0 a 1 de cima para baixo; 1 se não houver nenhum
+- logo: true se houver logo Mormaii sobreposto no canto superior esquerdo
+- usar: false se o texto/grafismo ocupar mais da metade da tela ou a imagem for inútil
+Responda só JSON: [{"cat":"...","desc":"...","texto":0.7,"logo":false,"usar":true}, ...] com ${imgs.length} itens na ordem.`, {images: imgs, modelTier: 'default', cache: false});
+  return soJSON(r.text);
+}
+async function estilo(imgs, nome){
+  const r = await sample(`Estas imagens são quadros, em ordem, de um vídeo de anúncio ("${nome}") que a equipe da Mormaii quer usar como referência. Em até 3 frases curtas em português, diga: o gancho (como abre), as frases de texto na tela que aparecem (copie as principais exatamente, separadas por " / ") e a estrutura/ritmo. Responda só o texto.`, {images: imgs, modelTier: 'default', cache: false});
+  return r.text.trim().slice(0, 600);
+}
+async function proximoId(){
+  const n = USER.reduce((a, u) => Math.max(a, parseInt(String(u.id).slice(1)) || 0), 0);
+  return k => 'U' + String(n + 1 + k).padStart(3, '0');
+}
+$('vfile').addEventListener('change', async e => {
+  const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+  if (!assets || !db || !sample){ setU('Enviar vídeos só funciona com a página aberta no claude.ai, por quem pode editar este estúdio.', null, true); return; }
+  const btn = $('vbtn'); btn.style.pointerEvents = 'none'; btn.style.opacity = .6;
+  try {
+    let blob = file;
+    if (file.size > 30 * 1024 * 1024) blob = await compacta(file);
+    const v = await abreVideo(blob);
+    if (!v.duration || !isFinite(v.duration)) throw new Error('vídeo sem duração');
+    if (v.duration > 120) throw new Error('vídeo com mais de 2 minutos');
+    const cs = await cortes(v);
+    setU(`${cs.length} cenas encontradas. Tirando os quadros…`, 0.62);
+    for (const c of cs){ const q = await quadro(v, (c.start + c.end) / 2, 360, 640, 0.8); const th = await quadro(v, (c.start + c.end) / 2, 90, 160, 0.6); c.img = q.blob; c.thumb = th.url; c.luz = q.luz; }
+    setU('Enviando o vídeo…', 0.68);
+    const up = await assets.upload(blob);
+    const cls = [];
+    for (let i = 0; i < cs.length; i += 6){
+      setU(`A IA está classificando as cenas… ${Math.min(i + 6, cs.length)} de ${cs.length}`, 0.7 + 0.2 * i / cs.length);
+      const r = await classifica(cs.slice(i, i + 6).map(c => c.img), i); cls.push(...r);
+    }
+    setU('A IA está lendo o estilo do vídeo…', 0.92);
+    const amostra = cs.filter((_, i) => i % Math.max(1, Math.ceil(cs.length / 6)) === 0).slice(0, 6).map(c => c.img);
+    const est = await estilo(amostra, file.name).catch(() => '');
+    const vref = await db.collection('videos').add({nome: file.name, asset: up.id, url: up.url, dur: +v.duration.toFixed(2), cenas: cs.length, estilo: est, criado: Date.now()});
+    const novoId = await proximoId();
+    for (let k = 0; k < cs.length; k++){
+      const c = cs[k], a = cls[k] || {};
+      const cat = CAT_LIST.includes(a.cat) ? a.cat : 'close';
+      await db.doc('cenas/' + novoId(k)).set({id: novoId(k), video: vref.id, nome: file.name, asset: up.id, url: up.url, start: c.start, end: c.end,
+        dur: +Math.min(c.end - c.start, 6).toFixed(2), cat, modo: cat === 'fim' ? 'fim' : 'leve', desc: String(a.desc || 'cena enviada').slice(0, 80),
+        limpo: Math.min(1, Math.max(0.3, +a.texto || 1)), logo: !!a.logo, usar: a.usar !== false, ganho: +Math.min(1.3, Math.max(0.85, 0.46 / Math.max(0.05, c.luz))).toFixed(2),
+        thumb: c.thumb, user: true, criado: Date.now()});
+    }
+    setU(`Pronto: ${cs.length} cenas de "${file.name}" entraram no catálogo. Revise em "Ver cenas" se quiser.`, null);
+    const ids = cs.map((_, k) => novoId(k)).filter((_, k) => (cls[k] || {}).usar !== false && (cls[k] || {}).cat !== 'fim');
+    if (ids.length >= 2) setTimeout(() => criarNovo(ids), 1500);
+  } catch (err) {
+    setU(err?.code === 'not_granted' ? 'Permita o uso do Claude e o envio de arquivos nesta página.' : err?.code === 'unsupported_type' ? err.message : 'Não deu para processar este vídeo: ' + (err?.message || err?.code || 'erro'), null, true);
+  } finally { btn.style.pointerEvents = ''; btn.style.opacity = ''; }
+});
+
+/* lista e revisão */
+function renderVids(){
+  $('vlist').innerHTML = VIDS.map(x => `<div class="vitem"><b>${esc(x.nome)}</b>${esc(x.cenas)} cenas · ${esc(Math.round(x.dur || 0))} s
+   ${x.estilo ? `<div class="est">${esc(x.estilo)}</div>` : ''}
+   <div class="a"><button class="btn" data-ver="${esc(x._id)}">Ver cenas</button><button class="btn" data-rm="${esc(x._id)}">Remover</button></div></div>`).join('');
+}
+let revVid = null;
+function renderRev(){
+  const cs = USER.filter(u => u.video === revVid);
+  $('revt').textContent = `Cenas de ${(VIDS.find(v => v._id === revVid) || {}).nome || 'vídeo'}`;
+  $('srev').innerHTML = cs.map(c => `<div class="srow" data-id="${esc(c.id)}"><img alt="" src="${esc(String(c.thumb || '').startsWith('data:image/') ? c.thumb : '')}">
+   <div><div class="g">
+    <div><label>Tipo</label><select data-f="cat">${CAT_LIST.map(k => `<option value="${k}" ${c.cat === k ? 'selected' : ''}>${CATS[k]}</option>`).join('')}</select></div>
+    <div><label>Texto começa em (%)</label><input type="number" min="30" max="100" step="1" data-f="limpo" value="${Math.round((+c.limpo || 1) * 100)}"></div>
+   </div>
+   <label>Descrição</label><input data-f="desc" value="${esc(c.desc)}">
+   <div class="ck"><span>${esc(c.id)} · ${(+c.start).toFixed(1)}–${(+c.end).toFixed(1)} s</span><label><input type="checkbox" data-f="logo" ${c.logo ? 'checked' : ''}> Logo no canto</label><label><input type="checkbox" data-f="usar" ${c.usar !== false ? 'checked' : ''}> Usar no catálogo</label></div></div></div>`).join('') || '<p class="hint">Nenhuma cena.</p>';
+}
+$('vlist').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b || !db) return;
+  if (b.dataset.ver){ revVid = b.dataset.ver; renderRev(); $('rev').showModal(); }
+  if (b.dataset.rm){
+    if (b.dataset.ok !== '1'){ b.dataset.ok = '1'; b.textContent = 'Confirmar remoção'; setTimeout(() => { b.dataset.ok = ''; b.textContent = 'Remover'; }, 4000); return; }
+    b.disabled = true; const x = VIDS.find(v => v._id === b.dataset.rm);
+    try {
+      for (const c of USER.filter(u => u.video === b.dataset.rm)) await db.doc('cenas/' + c.id).delete();
+      await db.doc('videos/' + b.dataset.rm).delete();
+      if (x && x.asset && assets) await assets.delete(x.asset).catch(() => {});
+    } catch { b.disabled = false; b.textContent = 'Erro ao remover'; }
+  }
+});
+const salvaCena = {};
+$('srev').addEventListener('change', e => {
+  const el = e.target, row = el.closest('[data-id]'); if (!row || !db) return; const id = row.dataset.id, f = el.dataset.f;
+  const val = el.type === 'checkbox' ? el.checked : f === 'limpo' ? Math.min(1, Math.max(0.3, (+el.value || 100) / 100)) : el.value;
+  const c = USER.find(u => u.id === id); if (!c) return;
+  const doc = {...c, [f]: val, ...(f === 'cat' ? {modo: val === 'fim' ? 'fim' : 'leve'} : {})}; delete doc._id;
+  clearTimeout(salvaCena[id]); salvaCena[id] = setTimeout(() => db.doc('cenas/' + id).set(doc).catch(() => {}), 300);
+});
+$('rclose').onclick = () => $('rev').close();
+
+window.claude?.use?.('assets').then(a => { assets = a; if (!a) { $('vbtn').hidden = true; $('ust').textContent = 'Só quem pode editar este estúdio envia vídeos.'; } });
+window.claude?.use?.('db').then(d => {
+  db = d; if (!d) return;
+  d.collection('cenas').onSnapshot(sn => { USER = sn.docs.map(x => ({...x.data(), _id: x.id})).filter(c => c.url && String(c.url).startsWith('/_blob/')).sort((a, b) => a.id < b.id ? -1 : 1); rebuildCat(); if ($('rev').open) renderRev(); }, () => {});
+  d.collection('historico').orderBy('criado', 'desc').limit(40).onSnapshot(sn => { HIST = sn.docs.map(x => x.data()); }, () => {});
+  d.doc('config/padrao').get().then(sn => { if (sn.exists){ const c = sn.data(); ['produto', 'detalhes', 'oferta', 'ideia'].forEach(k => { if (typeof c[k] === 'string' && document.activeElement !== $(k)) $(k).value = c[k]; }); } }).catch(() => {});
+  d.collection('videos').orderBy('criado', 'desc').onSnapshot(sn => { VIDS = sn.docs.map(x => ({...x.data(), _id: x.id})); renderVids(); }, () => {});
+});
+
+window.claude?.use?.('sample').then(s => { sample = s; if (!s) $('gst').textContent = 'A geração com IA só funciona com a página aberta no claude.ai. Os modelos prontos funcionam aqui.'; });
+window.claude?.use?.('downloads').then(d => { downloads = d; });
+}
+</script>
+</body>
+</html>

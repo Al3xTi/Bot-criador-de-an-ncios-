@@ -1,0 +1,10 @@
+{"nome":"v3-graduou-faixa-nova-kimono-novo","eyebrow":"Oferta de fim de ano",
+ "musica":{"src":"Geral/Video/Para cada MOMENTO.mp4","inicio":0},
+ "cenas":[
+  {"cena":"S121","inicio":0.0,"dur":1.3,"texto":"*GRADUOU?*","gancho":true},
+  {"cena":"S122","inicio":0.0,"dur":1.4,"texto":"FAIXA NOVA PEDE *KIMONO NOVO.*"},
+  {"cena":"S002","inicio":1.0,"dur":1.2,"texto":"*10X* SEM JUROS","velocidade":0.8},
+  {"cena":"S132","inicio":0.0,"dur":1.0,"texto":"*10%* NO PIX"},
+  {"cena":"S159","inicio":0.0,"dur":1.0,"texto":"FRETE *GRÁTIS*"},
+  {"cena":"S156","inicio":0.0,"dur":1.0,"texto":"ESCOLHA A SUA *COR.*"},
+  {"card":true,"dur":3.4,"fundo":"S158","fundo_t":0.3,"eyebrow":"Kimono Surf Pro","titulo":"FAIXA NOVA\nPEDE KIMONO NOVO.","destaque":1,"oferta":["10x sem juros","Frete grátis","10% no Pix"],"cta":"Compre no site"}]}

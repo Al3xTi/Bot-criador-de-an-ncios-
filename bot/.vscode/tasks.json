@@ -1,0 +1,124 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "✨ Criar vídeo novo",
+      "type": "shell",
+      "command": "${command:python.interpreterPath}",
+      "args": [
+        "bot.py",
+        "criar"
+      ],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "⚙ Rodar o modo automático agora",
+      "type": "shell",
+      "command": "${command:python.interpreterPath}",
+      "args": [
+        "bot.py",
+        "automatico",
+        "--forcar-lote"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "⚙ Ligar o automático (Agendador do Windows)",
+      "type": "shell",
+      "command": "${workspaceFolder}\\ligar-automatico.bat",
+      "problemMatcher": []
+    },
+    {
+      "label": "⚙ Desligar o automático",
+      "type": "shell",
+      "command": "${workspaceFolder}\\desligar-automatico.bat",
+      "problemMatcher": []
+    },
+    {
+      "label": "✨ Criar 3 vídeos novos",
+      "type": "shell",
+      "command": "${command:python.interpreterPath}",
+      "args": [
+        "bot.py",
+        "criar",
+        "-n",
+        "3"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Criar vídeo com uma ideia…",
+      "type": "shell",
+      "command": "${command:python.interpreterPath}",
+      "args": [
+        "bot.py",
+        "criar",
+        "--ideia",
+        "${input:ideia}"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Importar vídeos de referência…",
+      "type": "shell",
+      "command": "${command:python.interpreterPath}",
+      "args": [
+        "bot.py",
+        "importar",
+        "${input:pasta}"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Renderizar o roteiro aberto",
+      "type": "shell",
+      "command": "${command:python.interpreterPath}",
+      "args": [
+        "bot.py",
+        "render",
+        "${file}"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Ver todas as cenas (imagem)",
+      "type": "shell",
+      "command": "${command:python.interpreterPath}",
+      "args": [
+        "bot.py",
+        "folha"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Instalar dependências",
+      "type": "shell",
+      "command": "${command:python.interpreterPath}",
+      "args": [
+        "-m",
+        "pip",
+        "install",
+        "-r",
+        "requirements.txt"
+      ],
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "ideia",
+      "type": "promptString",
+      "description": "Ideia ou objetivo do vídeo (ex.: volta às aulas, foco em crianças)"
+    },
+    {
+      "id": "pasta",
+      "type": "promptString",
+      "description": "Caminho do vídeo ou da pasta com vídeos novos",
+      "default": "C:/arquivos/projecto trafego/Novos"
+    }
+  ]
+}

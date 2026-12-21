@@ -1,0 +1,6 @@
+.env
+.venv/
+__pycache__/
+saida/*.mp4
+saida/*.jpg
+saida/_*

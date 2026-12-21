@@ -1,0 +1,61 @@
+{
+ "nome": "v3-aguenta-o-mar-aguenta-o-tatame",
+ "eyebrow": "Kimono Surf Pro",
+ "cenas": [
+  {
+   "cena": "S169",
+   "inicio": 0.0,
+   "dur": 1.6,
+   "texto": "AGUENTA O *MAR.*",
+   "gancho": true
+  },
+  {
+   "cena": "S183",
+   "inicio": 0.6,
+   "dur": 1.5,
+   "texto": "E O *TATAME.*",
+   "lento": true
+  },
+  {
+   "cena": "S179",
+   "inicio": 0.6,
+   "dur": 1.1,
+   "texto": "TRANÇADO *420 g/m²*",
+   "eyebrow": "Gandola 100% algodão"
+  },
+  {
+   "cena": "S117",
+   "inicio": 0.0,
+   "dur": 1.1,
+   "texto": "GOLA EM *EVA*",
+   "eyebrow": "Revestida de tecido trançado"
+  },
+  {
+   "cena": "S189",
+   "inicio": 0.0,
+   "dur": 1.1,
+   "texto": "BORDADO NOS *OMBROS*"
+  },
+  {
+   "cena": "S138",
+   "inicio": 0.0,
+   "dur": 1.3,
+   "texto": "DO MAR AO *TATAME.*"
+  },
+  {
+   "card": true,
+   "dur": 3.3,
+   "fundo": "S139",
+   "fundo_t": 0.5,
+   "eyebrow": "Mormaii Jiu-Jitsu",
+   "titulo": "SURF PRO",
+   "oferta": [
+    "10x sem juros",
+    "Frete grátis",
+    "10% no Pix"
+   ],
+   "cta": "Compre agora"
+  }
+ ],
+ "trilha": "momento"
+}

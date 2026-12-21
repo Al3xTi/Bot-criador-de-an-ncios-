@@ -1,0 +1,12 @@
+{"nome":"v2-um-fio-um-corte-um-ponto","eyebrow":"Feito no Brasil",
+ "musica":{"src":"Geral/Video/seuqencia_fotos.mp4","inicio":0},
+ "cenas":[
+  {"cena":"S187","inicio":0.0,"dur":1.0,"texto":"UM FIO."},
+  {"cena":"S182","inicio":0.5,"dur":1.0,"texto":"UM CORTE."},
+  {"cena":"S188","inicio":0.0,"dur":1.0,"texto":"UM PONTO."},
+  {"cena":"S189","inicio":0.0,"dur":1.2,"texto":"MIL TREINOS PELA FRENTE.","destaque":0},
+  {"cena":"S143","inicio":0.2,"dur":1.4,"texto":"FEITO PRA AGUENTAR.","eyebrow":"Kimono Surf Pro"},
+  {"cena":"S156","inicio":0.0,"dur":0.8,"texto":"AZUL.","eyebrow":"Kimono Surf Pro"},
+  {"cena":"S157","inicio":0.0,"dur":0.8,"texto":"BRANCO.","eyebrow":"Kimono Surf Pro"},
+  {"cena":"S158","inicio":0.0,"dur":0.8,"texto":"PRETO.","eyebrow":"Kimono Surf Pro"},
+  {"cena":"S162","inicio":0.0,"dur":2.8,"sem_texto":true}]}

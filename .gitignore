@@ -1,0 +1,19 @@
+# segredos
+.env
+**/.env
+# ambiente Python
+.venv/
+__pycache__/
+*.pyc
+# vídeos gerados e temporários
+bot/saida/*
+!bot/saida/.gitkeep
+*.mp4
+*.mov
+*.wav.tmp
+# mídia derivada dos vídeos de referência (gerada com ferramentas/prep_web.py e ferramentas/assets.py)
+estudio-web/clips/
+estudio-web/miniaturas.jpg
+estudio-web/audio/*.mp3
+prototipo-briefings/t/
+prototipo-briefings/bg/

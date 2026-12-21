@@ -1,0 +1,7 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {"name": "Criar vídeo novo", "type": "debugpy", "request": "launch", "program": "${workspaceFolder}/bot.py", "args": ["criar"], "console": "integratedTerminal", "cwd": "${workspaceFolder}"},
+    {"name": "Renderizar este roteiro", "type": "debugpy", "request": "launch", "program": "${workspaceFolder}/bot.py", "args": ["render", "${file}"], "console": "integratedTerminal", "cwd": "${workspaceFolder}"}
+  ]
+}

@@ -1,0 +1,134 @@
+# Máquina de vídeos Mormaii
+
+Bot que cria vídeos verticais (1080x1920, 10 a 11 s) **só remontando cenas dos vídeos de referência**. Ele escolhe as cenas, escreve os textos, ajusta os cortes na batida da música e entrega o MP4 pronto. Cada vídeo novo sai diferente dos anteriores.
+
+---
+
+## 1. Instalação (uma vez só)
+
+1. **Python 3.11 ou mais novo:** baixe em python.org. Na instalação, marque **"Add python.exe to PATH"**.
+2. **ffmpeg:** abra o PowerShell e rode:
+   ```
+   winget install Gyan.FFmpeg
+   ```
+   Depois feche e abra o VS Code de novo.
+3. **Abra esta pasta no VS Code** (Arquivo > Abrir pasta). Se ele sugerir a extensão Python, instale.
+4. No terminal do VS Code (Ctrl+'), rode:
+   ```
+   python -m venv .venv
+   .venv\Scripts\activate
+   pip install -r requirements.txt
+   ```
+   Se o VS Code perguntar qual interpretador Python usar, escolha o da pasta `.venv`.
+5. **Chave da IA:** copie `.env.exemplo` para `.env` e cole sua chave da API do Claude (console.anthropic.com).
+   Sem a chave o bot também funciona, mas cria os roteiros por regras, com menos variedade.
+6. Confira o `config.yaml`. A pasta das referências já está como `C:/arquivos/projecto trafego`.
+
+## 2. Uso no dia a dia
+
+Botão rápido: **Ctrl+Shift+B** cria um vídeo novo.
+
+Os outros atalhos ficam em **Terminal > Executar Tarefa**:
+
+| Tarefa | O que faz |
+| --- | --- |
+| ✨ Criar vídeo novo | Cria 1 vídeo novo, diferente de todos os anteriores |
+| ✨ Criar 3 vídeos novos | Cria um lote de 3 |
+| Criar vídeo com uma ideia… | Pergunta a ideia (ex.: "volta às aulas, foco em crianças") e cria |
+| Importar vídeos de referência… | Pergunta a pasta, corta os vídeos em cenas, classifica com IA e já cria 1 vídeo com elas |
+| Renderizar o roteiro aberto | Renderiza o roteiro .json aberto no editor (para quando você editar um roteiro) |
+| Ver todas as cenas (imagem) | Gera `saida/catalogo-cenas.jpg` com a miniatura e o código de cada cena |
+
+Os vídeos prontos ficam em **`saida/`**. Os roteiros ficam em **`roteiros/gerados/`**.
+
+Pelo terminal, os mesmos comandos:
+```
+python bot.py criar
+python bot.py criar -n 3 --ideia "foco em mulheres"
+python bot.py importar "C:/arquivos/projecto trafego/Novos"
+python bot.py render roteiros/gerados/ARQUIVO.json
+python bot.py cenas --cat treino
+python bot.py folha
+python bot.py historico
+```
+
+## 3. Como ele evita repetir
+
+Todo vídeo criado vai para `dados/historico.json`, com gancho, frases, cenas, trilha e ângulo. Para cada vídeo novo:
+- o ângulo é diferente dos 3 últimos (prova de resistência, escolha a cor, raio X, fábrica, oferta, mar e tatame…);
+- o gancho e as frases são novos;
+- no máximo 2 cenas se repetem em relação ao vídeo anterior;
+- a trilha é diferente da anterior;
+- as cenas menos usadas, e as recém-importadas, têm preferência.
+
+## 4. Adicionar vídeos novos
+
+Coloque os vídeos numa pasta (ex.: `C:/arquivos/projecto trafego/Novos`) e rode a tarefa **Importar vídeos de referência…**. O bot:
+1. corta cada vídeo nas mudanças de cena;
+2. pede para a IA classificar cada cena: tipo, descrição, onde começa o texto queimado na imagem e se a cena serve;
+3. lê o estilo do vídeo (gancho, frases, ritmo) e guarda em `dados/referencias.json` para inspirar os próximos roteiros;
+4. cria 1 vídeo novo usando as cenas que acabaram de entrar.
+
+As cenas novas ganham códigos U001, U002 e assim por diante. Vídeos que já foram importados são pulados.
+
+## 5. Modo automático (sem ninguém operando)
+
+O bot pode rodar sozinho pelo Agendador de Tarefas do Windows. Para ligar, dê dois cliques em **`ligar-automatico.bat`**, ou use a tarefa **⚙ Ligar o automático** no VS Code. Ele roda **a cada hora** enquanto o computador estiver ligado e faz:
+
+1. **Vídeos novos:** importa tudo o que aparecer na pasta `pasta_novos` (padrão: `C:/arquivos/projecto trafego/Novos`) e cria 1 vídeo com as cenas novas.
+2. **Lote do dia:** uma vez por dia, a partir de `hora_do_lote`, cria `videos_por_dia` vídeos novos, sempre diferentes dos anteriores. Se o computador estava desligado na hora, o lote sai na primeira rodada depois disso.
+3. **Entrega:** os vídeos ficam em `saida/AAAA-MM-DD/`, com um `relatorio-HHMM.txt` (ângulo, gancho e textos de cada um). Se você preencher `pasta_entrega` com uma pasta do Google Drive ou do OneDrive, eles também são copiados para lá e a equipe recebe sem abrir o computador.
+4. **Log:** tudo vai para `saida/automatico.log`.
+
+Ajuste tudo na seção `automatico:` do `config.yaml`. Para desligar, use **`desligar-automatico.bat`**. Para testar na hora, use a tarefa **⚙ Rodar o modo automático agora**.
+
+Importante: no automático, use a chave da IA no `.env`. Sem ela, os roteiros saem por regras e os vídeos importados entram **desativados** até alguém revisar `dados/cenas.json`, porque sem a IA o bot não sabe onde está o texto antigo nas cenas.
+
+## 6. Editar um roteiro na mão
+
+Abra um arquivo em `roteiros/gerados/`, mude o que quiser e rode a tarefa **Renderizar o roteiro aberto**.
+
+```json
+{
+ "nome": "Graduou",
+ "trilha": "momento",
+ "eyebrow": "Oferta de fim de ano",
+ "cenas": [
+  {"cena": "S121", "inicio": 0, "dur": 1.3, "texto": "*GRADUOU?*", "gancho": true},
+  {"cena": "S122", "inicio": 0, "dur": 1.4, "texto": "FAIXA NOVA PEDE *KIMONO NOVO*"},
+  {"cena": "S002", "inicio": 1.0, "dur": 1.2, "texto": "*10X* SEM JUROS", "lento": true},
+  {"card": true, "dur": 3.4, "fundo": "S158", "titulo": "FAIXA NOVA\nPEDE *KIMONO NOVO*",
+   "oferta": ["10x sem juros", "Frete grátis", "10% no Pix"], "cta": "Compre no site"}
+ ]
+}
+```
+
+- **`*palavra*`** sai em turquesa; pode pegar mais de uma palavra (`*KIMONO NOVO*`). O ponto final é tirado automaticamente.
+- **`gancho`** só vale na 1ª cena: frase grande no centro da tela.
+- **`lento`** deixa a cena em câmera lenta.
+- **`inicio`** é quantos segundos pular dentro da cena; **`dur`** é a duração. Os cortes se ajustam sozinhos à batida.
+- **`trilha`**: `momento`, `fotos` ou `sinta` (definidas no `config.yaml`).
+- **Card final:** use `{"card": true, …}`, ou termine com um card pronto do catálogo (tipo `fim`, ex.: `S162`).
+- Para achar o código das cenas, use a tarefa **Ver todas as cenas (imagem)** ou `python bot.py cenas`.
+
+## 7. Arquivos
+
+| Pasta ou arquivo | O que é |
+| --- | --- |
+| `config.yaml` | Produto, oferta, pasta das referências, trilhas, modelo da IA |
+| `dados/cenas.json` | Catálogo de cenas. Dá para corrigir `cat`, `desc`, `limpo` (altura onde começa o texto antigo, de 0 a 1) e `usar` |
+| `dados/historico.json` | Vídeos já criados. Apague o conteúdo (deixe `[]`) para zerar |
+| `dados/referencias.json` | Estilo lido dos vídeos importados |
+| `maquina/motor.py` | Monta o vídeo: enquadramento, cor, texto, card e áudio |
+| `maquina/criador.py` | Escreve os roteiros (com IA ou por regras) |
+| `maquina/catalogo.py` | Importa vídeos e gera a folha de cenas |
+| `roteiros/exemplos/` | Os 3 vídeos da versão 3, para testar a instalação |
+| `maquina/automatico.py` | Modo sem operador (pasta de novos, lote do dia, entrega, relatório) |
+| `ligar-automatico.bat` / `desligar-automatico.bat` | Ligam e desligam o agendamento no Windows |
+
+## 8. Problemas comuns
+
+- **"não consegui ler …mp4":** confira `pasta_referencias` no `config.yaml` e se o ffmpeg está instalado (`ffmpeg -version` no terminal).
+- **"Sem ANTHROPIC_API_KEY":** falta o arquivo `.env` com a chave. Nesse caso o bot cria por regras.
+- **Teste rápido da instalação:** `python bot.py render roteiros/exemplos/v3-faixa.json`
+- **A música** vem dos vídeos de referência. Para trocar por trilhas licenciadas, aponte `arquivo` em `trilhas` (no `config.yaml`) para os seus MP3 ou MP4.

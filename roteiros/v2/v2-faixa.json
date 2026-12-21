@@ -1,0 +1,10 @@
+{"nome":"v2-faixa-nova-pede-kimono-novo","eyebrow":"Oferta de fim de ano",
+ "musica":{"src":"Geral/Video/Para cada MOMENTO.mp4","inicio":0},
+ "cenas":[
+  {"cena":"S028","inicio":0.0,"dur":1.2,"texto":"FAIXA NOVA"},
+  {"cena":"S122","inicio":0.0,"dur":1.3,"texto":"PEDE KIMONO NOVO.","destaque":0},
+  {"cena":"S183","inicio":0.3,"dur":1.2,"texto":"10X SEM JUROS"},
+  {"cena":"S132","inicio":0.0,"dur":1.1,"texto":"10% NO PIX","destaque":0},
+  {"cena":"S159","inicio":0.0,"dur":1.1,"texto":"FRETE GRÁTIS"},
+  {"cena":"S156","inicio":0.0,"dur":1.0,"texto":"ESCOLHA A SUA COR."},
+  {"card":true,"dur":3.4,"fundo":"S158","fundo_t":0.3,"logo":false,"eyebrow":"Kimono Surf Pro","titulo":"FAIXA NOVA\nPEDE KIMONO NOVO.","destaque":1,"oferta":["10x sem juros","Frete grátis","10% no Pix"],"cta":"Compre no site"}]}

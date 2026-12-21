@@ -1,0 +1,67 @@
+{
+ "nome": "v3-de-onde-vem-seu-kimono",
+ "eyebrow": "Feito no Brasil",
+ "cenas": [
+  {
+   "cena": "S187",
+   "inicio": 0.0,
+   "dur": 1.5,
+   "texto": "DE ONDE VEM SEU *KIMONO?*",
+   "gancho": true
+  },
+  {
+   "cena": "S182",
+   "inicio": 0.5,
+   "dur": 0.9,
+   "texto": "UM *CORTE.*"
+  },
+  {
+   "cena": "S188",
+   "inicio": 0.0,
+   "dur": 0.9,
+   "texto": "UM *PONTO.*"
+  },
+  {
+   "cena": "S189",
+   "inicio": 0.0,
+   "dur": 1.1,
+   "texto": "MIL TREINOS PELA *FRENTE.*"
+  },
+  {
+   "cena": "S143",
+   "inicio": 0.2,
+   "dur": 1.4,
+   "texto": "FEITO PRA *AGUENTAR.*",
+   "eyebrow": "Kimono Surf Pro",
+   "lento": true
+  },
+  {
+   "cena": "S156",
+   "inicio": 0.0,
+   "dur": 0.75,
+   "texto": "*AZUL.*",
+   "eyebrow": "Kimono Surf Pro"
+  },
+  {
+   "cena": "S157",
+   "inicio": 0.0,
+   "dur": 0.75,
+   "texto": "*BRANCO.*",
+   "eyebrow": "Kimono Surf Pro"
+  },
+  {
+   "cena": "S158",
+   "inicio": 0.0,
+   "dur": 0.75,
+   "texto": "*PRETO.*",
+   "eyebrow": "Kimono Surf Pro"
+  },
+  {
+   "cena": "S162",
+   "inicio": 0.0,
+   "dur": 2.6,
+   "sem_texto": true
+  }
+ ],
+ "trilha": "fotos"
+}
