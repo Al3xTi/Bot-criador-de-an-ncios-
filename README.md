@@ -13,6 +13,11 @@ Sistema que **cria vídeos de anúncio novos (9:16, 10 a 11 s) só remontando ce
 | [`roteiros/`](roteiros/) | Roteiros dos vídeos gerados nas versões 1, 2 e 3. |
 | [`docs/`](docs/) | [Análise das referências](docs/analise-das-referencias.md) (os 8 tipos de criativo, a identidade e as fórmulas de texto) e o [relatório do projeto](docs/relatorio.md). |
 
+
+## Novidade: fotos → vídeo
+
+O bot também transforma artes estáticas (feed 4:5 e stories 9:16) em vídeos verticais: a câmera passa pelos elementos de cada arte (rosto, título, produto, detalhes, oferta, botão) no ritmo da música, sem cortar o texto da arte, e fecha na arte inteira com o CTA. Comando: `python bot.py fotos criar`. Detalhes na seção 9 de `bot/README.md`.
+
 ## Como o motor funciona
 
 ```

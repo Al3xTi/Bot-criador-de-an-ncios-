@@ -363,6 +363,9 @@ def slug(t):
 
 def render(roteiro, saida=None, log=print):
     R = json.loads(pathlib.Path(roteiro).read_text(encoding="utf-8")) if not isinstance(roteiro, dict) else roteiro
+    if R.get("tipo") == "fotos":
+        from . import fotos
+        return fotos.render(R, saida, log)
     CENAS = cenas_por_id()
     tr = trilha(R.get("trilha", "momento"))
     grade_b, mdur = batidas(tr["arquivo"], tr.get("inicio", 0))

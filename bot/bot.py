@@ -9,6 +9,11 @@
   python bot.py folha                 gera uma imagem com todas as cenas (saida/catalogo-cenas.jpg)
   python bot.py historico             lista os vídeos já criados
   python bot.py automatico            modo sem operador: importa a pasta de novos e cria o lote do dia
+
+  FOTOS -> VÍDEO (artes estáticas viram vídeo com movimento de câmera):
+  python bot.py fotos criar [-n 3]    cria vídeos novos com as fotos do catálogo
+  python bot.py fotos importar "C:/pasta/com/fotos"   adiciona fotos ao catálogo (a IA marca rosto, título, oferta…)
+  python bot.py fotos lista           mostra as fotos do catálogo
 """
 import argparse, sys, time
 
@@ -44,6 +49,16 @@ def main():
     au.add_argument("--so-novos", action="store_true", help="só importa a pasta de novos")
     au.add_argument("--so-lote", action="store_true", help="só cria o lote do dia")
     au.add_argument("--forcar-lote", action="store_true", help="cria o lote mesmo que já tenha sido feito hoje")
+    fo = sub.add_parser("fotos", help="fotos/artes estáticas -> vídeo")
+    fsub = fo.add_subparsers(dest="acao", required=True)
+    fc = fsub.add_parser("criar", help="cria vídeos novos com as fotos do catálogo")
+    fc.add_argument("-n", "--quantidade", type=int, default=1)
+    fc.add_argument("--fotos-por-video", type=int, default=4)
+    fc.add_argument("--trilha", help="momento, fotos ou sinta (padrão: varia)")
+    fc.add_argument("--so-roteiro", action="store_true")
+    fi = fsub.add_parser("importar", help="adiciona as fotos de uma pasta ao catálogo")
+    fi.add_argument("pasta"); fi.add_argument("--sem-ia", action="store_true")
+    fsub.add_parser("lista", help="fotos do catálogo")
     a = ap.parse_args()
 
     if a.cmd == "criar":
@@ -73,6 +88,21 @@ def main():
     elif a.cmd == "automatico":
         from maquina import automatico
         automatico.rodar(importar=not a.so_lote, lote=not a.so_novos, forcar_lote=a.forcar_lote)
+    elif a.cmd == "fotos":
+        from maquina import fotos
+        if a.acao == "criar":
+            for k in range(a.quantidade):
+                t = time.time(); print(f"\n=== Vídeo de fotos {k + 1} de {a.quantidade} ===")
+                R = fotos.criar_roteiro(n_fotos=a.fotos_por_video, trilha=a.trilha)
+                print("  " + " → ".join(f"{c['foto'].split('/')[-1][-10:]}:{c.get('elemento') or c.get('mov')}" for c in R["cenas"]))
+                if not a.so_roteiro:
+                    fotos.render(R)
+                print(f"({time.time() - t:.0f} s)")
+        elif a.acao == "importar":
+            fotos.importar_fotos(a.pasta, usar_ia=not a.sem_ia)
+        else:
+            for c in ler_json("fotos.json", []):
+                print(f'{c.get("serie", ""):<18} {", ".join(c["caixas"]) or "(sem caixas)":<42} {c["arquivo"]}')
     elif a.cmd == "historico":
         for h in ler_json("historico.json", []):
             print(f'{h["criado"]}  {h["nome"]}  [{h.get("angulo", "")}]  gancho: {h.get("gancho", "")}')

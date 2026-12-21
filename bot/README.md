@@ -2,6 +2,8 @@
 
 Bot que cria vídeos verticais (1080x1920, 10 a 11 s) **só remontando cenas dos vídeos de referência**. Ele escolhe as cenas, escreve os textos, ajusta os cortes na batida da música e entrega o MP4 pronto. Cada vídeo novo sai diferente dos anteriores.
 
+Também transforma **fotos e artes estáticas** (feed 4:5 ou stories 9:16) em vídeo: a câmera passeia pelos elementos da arte (rosto, título, produto, detalhes, oferta, botão) no ritmo da música e fecha mostrando a arte inteira. Veja a seção 9.
+
 ---
 
 ## 1. Instalação (uma vez só)
@@ -132,3 +134,33 @@ Abra um arquivo em `roteiros/gerados/`, mude o que quiser e rode a tarefa **Rend
 - **"Sem ANTHROPIC_API_KEY":** falta o arquivo `.env` com a chave. Nesse caso o bot cria por regras.
 - **Teste rápido da instalação:** `python bot.py render roteiros/exemplos/v3-faixa.json`
 - **A música** vem dos vídeos de referência. Para trocar por trilhas licenciadas, aponte `arquivo` em `trilhas` (no `config.yaml`) para os seus MP3 ou MP4.
+
+## 9. Fotos → vídeo
+
+É o mesmo jeito que você monta os anúncios hoje: partir das fotos/artes e transformar em vídeo.
+
+**Uso:** Terminal > Executar Tarefa > **🖼 Criar vídeo com as fotos**, ou:
+```
+python bot.py fotos criar          # 1 vídeo
+python bot.py fotos criar -n 3     # 3 vídeos
+python bot.py fotos lista          # fotos do catálogo
+```
+
+**Como monta cada vídeo (8 a 11 s):**
+1. Abre com a arte que tem o rosto maior (gancho) e mostra o título dela.
+2. Passa por outras artes: produto, detalhes, títulos.
+3. Fecha na arte que tem o botão: oferta e depois a arte inteira, para o CTA ficar na tela.
+
+Para variar: nunca usa duas versões da mesma arte no mesmo vídeo (mesma "serie", ex.: azul e preto do mesmo desenho), não repete a combinação dos últimos 10 vídeos (`dados/historico_fotos.json`) e varia trilha, ordem e elementos.
+
+**O zoom nunca corta o texto da arte:** cada foto tem as caixas dos elementos em `dados/fotos.json`. O motor calcula um enquadramento que mostra o elemento inteiro e evita deixar outro texto pela metade na borda.
+
+**Adicionar fotos novas:**
+```
+python bot.py fotos importar "C:/Projetos/projecto trafego/Fotos novas"
+```
+Com a chave da IA no `.env`, o Claude olha cada foto e marca as caixas (rosto, título, produto, detalhe, oferta, cta) e a série. Sem a chave, a foto entra sem caixas e recebe só movimentos que não cortam nada (push-in na arte inteira).
+
+As 10 artes do Rayron já estão no catálogo, com as caixas marcadas.
+
+**Música:** usa as mesmas trilhas do `config.yaml`. Para usar trilhas sem royalties, coloque os mp3 numa pasta e troque o `arquivo` de cada trilha (pode ser caminho completo). Confira a licença: algumas músicas da biblioteca do CapCut só podem ser usadas dentro do próprio CapCut.

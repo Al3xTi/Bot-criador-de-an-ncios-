@@ -1,0 +1,167 @@
+{
+ "tipo": "fotos",
+ "nome": "fotos-nao-espere-janeiro",
+ "trilha": "sinta",
+ "cenas": [
+  {
+   "foto": "Rayron/photo_2026-12-17_16-12-52.jpg",
+   "dur": 1.38,
+   "elemento": "rosto",
+   "caixa": [
+    0.25,
+    0.0,
+    0.82,
+    0.35
+   ],
+   "textos": {
+    "titulo": [
+     0.05,
+     0.48,
+     0.3,
+     0.62
+    ],
+    "oferta": [
+     0.05,
+     0.65,
+     0.95,
+     0.78
+    ],
+    "cta": [
+     0.05,
+     0.83,
+     0.95,
+     0.9
+    ]
+   }
+  },
+  {
+   "foto": "Rayron/photo_2026-12-17_16-12-52.jpg",
+   "dur": 1.17,
+   "elemento": "titulo",
+   "caixa": [
+    0.05,
+    0.48,
+    0.3,
+    0.62
+   ],
+   "textos": {
+    "titulo": [
+     0.05,
+     0.48,
+     0.3,
+     0.62
+    ],
+    "oferta": [
+     0.05,
+     0.65,
+     0.95,
+     0.78
+    ],
+    "cta": [
+     0.05,
+     0.83,
+     0.95,
+     0.9
+    ]
+   }
+  },
+  {
+   "foto": "Rayron/photo_2026-12-17_16-12-12.jpg",
+   "dur": 0.87,
+   "elemento": "produto",
+   "caixa": [
+    0.44,
+    0.12,
+    1.0,
+    0.94
+   ],
+   "textos": {
+    "titulo": [
+     0.04,
+     0.1,
+     0.42,
+     0.46
+    ],
+    "oferta": [
+     0.06,
+     0.51,
+     0.6,
+     0.62
+    ],
+    "cta": [
+     0.06,
+     0.81,
+     0.97,
+     0.88
+    ]
+   }
+  },
+  {
+   "foto": "Rayron/photo_2026-12-17_16-12-03.jpg",
+   "dur": 1.2,
+   "elemento": "detalhe",
+   "caixa": [
+    0.66,
+    0.15,
+    0.98,
+    0.74
+   ],
+   "textos": {
+    "titulo": [
+     0.66,
+     0.04,
+     0.97,
+     0.15
+    ],
+    "detalhe": [
+     0.66,
+     0.15,
+     0.98,
+     0.74
+    ],
+    "oferta": [
+     0.03,
+     0.75,
+     0.45,
+     0.85
+    ],
+    "cta": [
+     0.03,
+     0.86,
+     0.96,
+     0.93
+    ]
+   }
+  },
+  {
+   "foto": "Rayron/ano_novo_kimono_novo.png",
+   "dur": 1.3,
+   "elemento": "oferta",
+   "caixa": [
+    0.0,
+    0.0,
+    0.45,
+    0.32
+   ],
+   "textos": {
+    "oferta": [
+     0.0,
+     0.0,
+     0.45,
+     0.32
+    ],
+    "cta": [
+     0.08,
+     0.77,
+     0.95,
+     0.93
+    ]
+   }
+  },
+  {
+   "foto": "Rayron/ano_novo_kimono_novo.png",
+   "dur": 2.3,
+   "mov": "abre"
+  }
+ ]
+}

@@ -16,6 +16,42 @@
       "problemMatcher": []
     },
     {
+      "label": "🖼 Criar vídeo com as fotos",
+      "type": "shell",
+      "command": "${command:python.interpreterPath}",
+      "args": [
+        "bot.py",
+        "fotos",
+        "criar"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "🖼 Criar 3 vídeos com as fotos",
+      "type": "shell",
+      "command": "${command:python.interpreterPath}",
+      "args": [
+        "bot.py",
+        "fotos",
+        "criar",
+        "-n",
+        "3"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "🖼 Importar fotos…",
+      "type": "shell",
+      "command": "${command:python.interpreterPath}",
+      "args": [
+        "bot.py",
+        "fotos",
+        "importar",
+        "${input:pastaFotos}"
+      ],
+      "problemMatcher": []
+    },
+    {
       "label": "⚙ Rodar o modo automático agora",
       "type": "shell",
       "command": "${command:python.interpreterPath}",
@@ -119,6 +155,11 @@
       "type": "promptString",
       "description": "Caminho do vídeo ou da pasta com vídeos novos",
       "default": "C:/arquivos/projecto trafego/Novos"
+    },
+    {
+      "id": "pastaFotos",
+      "type": "promptString",
+      "description": "Pasta com as fotos/artes (ex.: C:/Projetos/projecto trafego/Fotos novas)"
     }
   ]
 }

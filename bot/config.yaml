@@ -1,8 +1,8 @@
 # ===== Máquina de vídeos Mormaii — configuração =====
 
 # Pasta onde estão os vídeos de referência (as subpastas Geral, Rayron e Surf Pro).
-# No Windows, use barras normais: C:/arquivos/projecto trafego
-pasta_referencias: "C:/arquivos/projecto trafego"
+# No Windows, use barras normais (/). As fotos do catálogo (dados/fotos.json) também são procuradas aqui.
+pasta_referencias: "C:/Projetos/projecto trafego/Criativos Cassiano-20261221T180527Z-1-001/Criativos Cassiano"
 
 # Deixe vazio se o ffmpeg estiver no PATH. Senão, informe o caminho completo, ex.: C:/ffmpeg/bin/ffmpeg.exe
 ffmpeg: ""
@@ -34,7 +34,7 @@ trilhas:
 # ===== Modo automático (sem operador) =====
 # Ligue com "ligar-automatico.bat" (roda a cada hora pelo Agendador de Tarefas do Windows).
 automatico:
-  pasta_novos: "C:/arquivos/projecto trafego/Novos"   # solte vídeos aqui: entram no catálogo sozinhos
+  pasta_novos: "C:/Projetos/projecto trafego/Novos"   # solte vídeos aqui: entram no catálogo sozinhos
   pasta_entrega: ""          # opcional: cópia dos vídeos prontos, ex.: "C:/Users/SEU_USUARIO/Google Drive/Videos Mormaii"
   videos_por_dia: 3          # quantos vídeos novos por dia
   hora_do_lote: 7            # o lote do dia é criado na primeira rodada a partir dessa hora
