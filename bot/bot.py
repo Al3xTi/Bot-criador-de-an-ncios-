@@ -116,6 +116,7 @@ def main():
     elif a.cmd == "fotos":
         from maquina import fotos
         if a.acao == "criar":
+            fotos.aviso_validade()
             for k in range(a.quantidade):
                 t = time.time(); print(f"\n=== Vídeo de fotos {k + 1} de {a.quantidade} ===")
                 R = fotos.criar_roteiro(n_fotos=a.fotos_por_video, trilha=a.trilha, tamanho=a.duracao)

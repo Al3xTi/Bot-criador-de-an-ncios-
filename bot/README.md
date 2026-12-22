@@ -204,3 +204,9 @@ Limites do Google: cada subpasta lista até 50 arquivos por vez, e arquivos muit
 - **Drive**: por padrão só a pasta `Mormaii` (`drive.subpastas`).
 - **Whoosh**: toca só quando troca de arte, com pelo menos 1,6 s entre um e outro.
 - **Legenda sem IA**: varia a abertura, os diferenciais, a chamada e as hashtags.
+
+## 13. Close sem texto cortado, ajustes do site, aviso de validade
+
+- **Close no rosto**: os pedaços de título e oferta que ficariam cortados na borda são desfocados e escurecidos, deixando o rosto limpo.
+- **Ajustes feitos no site** (caixas e validade, inclusive das 10 artes do Rayron) vêm junto no `fotos-do-site.json` e são aplicados pelo `fotos importar-site`.
+- **Aviso de validade**: `fotos criar` e o relatório do modo automático avisam quando há menos de 4 artes válidas ou quando alguma vence nos próximos 7 dias.

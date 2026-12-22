@@ -131,6 +131,36 @@ def janela_da_caixa(area, caixa, outras=None, folga=1.12, smax=1.75):
     return melhor[1], melhor[2], melhor[3]
 
 
+def esconde_texto(fr, area, s, cx, cy, caixas):
+    """No close do rosto, título/oferta da arte aparecem cortados: desfoca e escurece esses pedaços."""
+    (j0, j1, j2, j3), _, _ = _janela(area, s, cx, cy)
+    for b in caixas:
+        x0 = int(max(0, (b[0] - j0) / (j2 - j0) * W - 30)); x1 = int(min(W, (b[2] - j0) / (j2 - j0) * W + 30))
+        y0 = int(max(0, (b[1] - j1) / (j3 - j1) * H - 30)); y1 = int(min(H, (b[3] - j1) / (j3 - j1) * H + 30))
+        if x1 - x0 < 20 or y1 - y0 < 20:
+            continue
+        pedaco = cv2.GaussianBlur(fr[y0:y1, x0:x1], (0, 0), 18)
+        fr[y0:y1, x0:x1] = cv2.addWeighted(pedaco, 0.45, np.full_like(pedaco, (36, 24, 7)), 0.55, 0)
+    return fr
+
+
+def aviso_validade(cat=None, log=print):
+    """Avisa quando há poucas artes válidas ou artes vencendo em 7 dias. Devolve o texto (ou "")."""
+    cat = cat if cat is not None else ler_json("fotos.json", [])
+    hoje = datetime.date.today(); em7 = (hoje + datetime.timedelta(days=7)).isoformat()
+    ok = [c for c in cat if vigente(c)]
+    vencendo = [c for c in ok if c.get("valido_ate") and c["valido_ate"] <= em7]
+    msgs = []
+    if len(ok) < 4:
+        msgs.append(f"Só {len(ok)} arte(s) válida(s) hoje: adicione fotos novas para os vídeos não ficarem repetidos.")
+    if vencendo:
+        msgs.append(f"{len(vencendo)} arte(s) vencem nos próximos 7 dias: " + ", ".join(f"{pathlib.Path(c['arquivo']).name} ({c['valido_ate'][8:]}/{c['valido_ate'][5:7]})" for c in vencendo))
+    t = " ".join(msgs)
+    if t:
+        log("⚠ " + t)
+    return t
+
+
 def plano(c, area, i):
     """Devolve função p -> (s, cx, cy) para a tomada."""
     mov = "abre" if c.get("card") else c.get("mov", "abre")
@@ -204,6 +234,8 @@ def render(R, saida=None, log=print, legenda=True):
             t = k / FPS; s, cx, cy = cam(ease(k / max(n - 1, 1)))
             soco = 1 + (0.06 * (1 - ease(t / 0.2)) if i else 0)
             fr = quadro(base, area, s * soco, cx, cy)
+            if c.get("elemento") == "rosto" and c.get("textos"):
+                fr = esconde_texto(fr, area, s * soco, cx, cy, c["textos"].values())
             if s * soco > 1.2:
                 fr = motor.nitidez(fr, 0.4)
             if i and t < 0.1:                        # desfoque de movimento na entrada
@@ -401,6 +433,12 @@ def importar_do_site(arquivo, log=print):
         if str(dest) not in por_arq:
             n += 1
         por_arq[str(dest)] = item
+    aj = 0
+    for a in d.get("ajustes", []):            # caixas/validade corrigidas no site para as artes que o bot já tem
+        alvo = por_arq.get(str(a.get("arquivo", "")))
+        if alvo:
+            alvo["caixas"] = {k: [float(v) for v in b] for k, b in (a.get("caixas") or {}).items() if k in ELEMENTOS and len(b) == 4}
+            alvo["valido_ate"] = str(a.get("valido_ate") or ""); aj += 1
     salvar_json("fotos.json", list(por_arq.values()))
-    log(f"✔ {n} foto(s) nova(s) do site · catálogo com {len(por_arq)}")
+    log(f"✔ {n} foto(s) nova(s) do site, {aj} ajuste(s) · catálogo com {len(por_arq)}")
     return n

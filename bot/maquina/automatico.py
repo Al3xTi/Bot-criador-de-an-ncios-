@@ -108,13 +108,17 @@ def rodar(importar=True, lote=True, forcar_lote=False):
                 _log(f"ERRO no vídeo {k + 1}: {e}"); traceback.print_exc()
         estado["ultimo_lote"] = hoje; salvar_json("automatico.json", estado)
 
-    # 3) relatório
+    # 3) relatório (com aviso de artes vencendo)
     if feitos:
         H = ler_json("historico.json", [])[:len(feitos)]
         rel = pasta_dia / f"relatorio-{datetime.datetime.now():%H%M}.txt"
         linhas = [f"Máquina de vídeos — {datetime.datetime.now():%d/%m/%Y %H:%M}", f"{len(feitos)} vídeo(s) novo(s):", ""]
         for arq, h in zip(feitos, reversed(H)):
             linhas.append(f"- {arq.name}\n  ângulo: {h.get('angulo', '')} | gancho: {h.get('gancho', '')} | trilha: {h.get('trilha', '')}\n  textos: {' / '.join(h.get('textos', []))}")
+        from . import fotos as _fv
+        av = _fv.aviso_validade(log=_log)
+        if av:
+            linhas += ["", "ATENÇÃO: " + av]
         rel.write_text("\n".join(linhas), encoding="utf-8")
         _log(f"Pronto: {len(feitos)} vídeo(s) em {pasta_dia}")
     else:
