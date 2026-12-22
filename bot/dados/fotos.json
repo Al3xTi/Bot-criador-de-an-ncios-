@@ -42,7 +42,8 @@
    ]
   },
   "serie": "detalhes",
-  "valido_ate": ""
+  "valido_ate": "",
+  "campanha": "Cada detalhe conta"
  },
  {
   "arquivo": "Rayron/photo_2026-12-17_16-12-12.jpg",
@@ -81,7 +82,8 @@
    ]
   },
   "serie": "ano-novo-10x",
-  "valido_ate": "2027-01-31"
+  "valido_ate": "2027-01-31",
+  "campanha": "Ano novo, kimono novo"
  },
  {
   "arquivo": "Rayron/photo_2026-12-17_16-12-17.jpg",
@@ -120,7 +122,8 @@
    ]
   },
   "serie": "ano-novo-10x",
-  "valido_ate": "2027-01-31"
+  "valido_ate": "2027-01-31",
+  "campanha": "Ano novo, kimono novo"
  },
  {
   "arquivo": "Rayron/photo_2026-12-17_16-12-25.jpg",
@@ -159,7 +162,8 @@
    ]
   },
   "serie": "ano-novo-10x",
-  "valido_ate": "2027-01-31"
+  "valido_ate": "2027-01-31",
+  "campanha": "Ano novo, kimono novo"
  },
  {
   "arquivo": "Rayron/photo_2026-12-17_16-12-27.jpg",
@@ -198,7 +202,8 @@
    ]
   },
   "serie": "ano-novo-10x",
-  "valido_ate": "2027-01-31"
+  "valido_ate": "2027-01-31",
+  "campanha": "Ano novo, kimono novo"
  },
  {
   "arquivo": "Rayron/photo_2026-12-17_16-12-40.jpg",
@@ -230,8 +235,9 @@
     0.9
    ]
   },
-  "serie": "close-pb",
-  "valido_ate": "2026-12-25"
+  "serie": "presente-campeao",
+  "valido_ate": "2026-12-25",
+  "campanha": "Presente de campeão"
  },
  {
   "arquivo": "Rayron/photo_2026-12-17_16-12-44.jpg",
@@ -263,8 +269,9 @@
     0.9
    ]
   },
-  "serie": "close-pb",
-  "valido_ate": "2026-12-25"
+  "serie": "presente-campeao",
+  "valido_ate": "2026-12-25",
+  "campanha": "Presente de campeão"
  },
  {
   "arquivo": "Rayron/photo_2026-12-17_16-12-52.jpg",
@@ -296,8 +303,9 @@
     0.9
    ]
   },
-  "serie": "close-pb",
-  "valido_ate": "2026-12-31"
+  "serie": "nao-espere-janeiro",
+  "valido_ate": "2026-12-31",
+  "campanha": "Não espere janeiro"
  },
  {
   "arquivo": "Rayron/photo_2026-12-17_16-12-54.jpg",
@@ -329,8 +337,9 @@
     0.9
    ]
   },
-  "serie": "close-pb",
-  "valido_ate": "2026-12-31"
+  "serie": "nao-espere-janeiro",
+  "valido_ate": "2026-12-31",
+  "campanha": "Não espere janeiro"
  },
  {
   "arquivo": "Rayron/ano_novo_kimono_novo.png",
@@ -363,6 +372,7 @@
    ]
   },
   "serie": "agachado-branco",
-  "valido_ate": "2027-01-31"
+  "valido_ate": "2027-01-31",
+  "campanha": "Ano novo (Rayron agachado)"
  }
 ]

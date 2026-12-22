@@ -44,7 +44,8 @@
     0.93
    ]
   },
-  "origem": "Rayron/photo_2026-12-17_16-12-03.jpg"
+  "origem": "Rayron/photo_2026-12-17_16-12-03.jpg",
+  "campanha": "Cada detalhe conta"
  },
  {
   "id": "F02",
@@ -86,7 +87,8 @@
    ]
   },
   "valido_ate": "2027-01-31",
-  "origem": "Rayron/photo_2026-12-17_16-12-12.jpg"
+  "origem": "Rayron/photo_2026-12-17_16-12-12.jpg",
+  "campanha": "Ano novo, kimono novo"
  },
  {
   "id": "F03",
@@ -128,7 +130,8 @@
    ]
   },
   "valido_ate": "2027-01-31",
-  "origem": "Rayron/photo_2026-12-17_16-12-17.jpg"
+  "origem": "Rayron/photo_2026-12-17_16-12-17.jpg",
+  "campanha": "Ano novo, kimono novo"
  },
  {
   "id": "F04",
@@ -170,7 +173,8 @@
    ]
   },
   "valido_ate": "2027-01-31",
-  "origem": "Rayron/photo_2026-12-17_16-12-25.jpg"
+  "origem": "Rayron/photo_2026-12-17_16-12-25.jpg",
+  "campanha": "Ano novo, kimono novo"
  },
  {
   "id": "F05",
@@ -212,14 +216,15 @@
    ]
   },
   "valido_ate": "2027-01-31",
-  "origem": "Rayron/photo_2026-12-17_16-12-27.jpg"
+  "origem": "Rayron/photo_2026-12-17_16-12-27.jpg",
+  "campanha": "Ano novo, kimono novo"
  },
  {
   "id": "F06",
   "url": "fotos/F06.jpg",
   "thumb": "fotos/F06-p.jpg",
   "desc": "Close P&B do Rayron: Presente de campeão, 10x / frete / 10% Pix (stories)",
-  "serie": "close-pb",
+  "serie": "presente-campeao",
   "cor": "preto",
   "caixas": {
    "rosto": [
@@ -248,14 +253,15 @@
    ]
   },
   "valido_ate": "2026-12-25",
-  "origem": "Rayron/photo_2026-12-17_16-12-40.jpg"
+  "origem": "Rayron/photo_2026-12-17_16-12-40.jpg",
+  "campanha": "Presente de campeão"
  },
  {
   "id": "F07",
   "url": "fotos/F07.jpg",
   "thumb": "fotos/F07-p.jpg",
   "desc": "Close P&B do Rayron: Presente de campeão (feed)",
-  "serie": "close-pb",
+  "serie": "presente-campeao",
   "cor": "preto",
   "caixas": {
    "rosto": [
@@ -284,14 +290,15 @@
    ]
   },
   "valido_ate": "2026-12-25",
-  "origem": "Rayron/photo_2026-12-17_16-12-44.jpg"
+  "origem": "Rayron/photo_2026-12-17_16-12-44.jpg",
+  "campanha": "Presente de campeão"
  },
  {
   "id": "F08",
   "url": "fotos/F08.jpg",
   "thumb": "fotos/F08-p.jpg",
   "desc": "Close P&B do Rayron: Não espere janeiro (stories)",
-  "serie": "close-pb",
+  "serie": "nao-espere-janeiro",
   "cor": "preto",
   "caixas": {
    "rosto": [
@@ -320,14 +327,15 @@
    ]
   },
   "valido_ate": "2026-12-31",
-  "origem": "Rayron/photo_2026-12-17_16-12-52.jpg"
+  "origem": "Rayron/photo_2026-12-17_16-12-52.jpg",
+  "campanha": "Não espere janeiro"
  },
  {
   "id": "F09",
   "url": "fotos/F09.jpg",
   "thumb": "fotos/F09-p.jpg",
   "desc": "Close P&B do Rayron: Não espere janeiro (feed)",
-  "serie": "close-pb",
+  "serie": "nao-espere-janeiro",
   "cor": "preto",
   "caixas": {
    "rosto": [
@@ -356,7 +364,8 @@
    ]
   },
   "valido_ate": "2026-12-31",
-  "origem": "Rayron/photo_2026-12-17_16-12-54.jpg"
+  "origem": "Rayron/photo_2026-12-17_16-12-54.jpg",
+  "campanha": "Não espere janeiro"
  },
  {
   "id": "F10",
@@ -392,6 +401,7 @@
    ]
   },
   "valido_ate": "2027-01-31",
-  "origem": "Rayron/ano_novo_kimono_novo.png"
+  "origem": "Rayron/ano_novo_kimono_novo.png",
+  "campanha": "Ano novo (Rayron agachado)"
  }
 ]

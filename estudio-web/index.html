@@ -84,10 +84,17 @@ textarea{resize:vertical;min-height:60px}
    <button type="button" role="radio" aria-checked="false" data-fonte="videos"><b>🎬 Cenas de vídeo</b><small>A IA monta com cenas de treino e escreve os textos</small></button>
   </div>
 
+  <div id="sArtesBox">
+   <h3 class="sub">Quais artes?</h3>
+   <div class="chips" id="sCores" role="radiogroup" aria-label="Cor do kimono"></div>
+   <select id="sSerie" aria-label="Campanha" style="margin-top:8px"></select>
+  </div>
+
   <h2><span>2</span> Onde vai postar?</h2>
   <div class="chips" role="radiogroup" aria-label="Formato">
    <button type="button" role="radio" aria-checked="true" data-fmt="916">Stories e Reels <small>vertical</small></button>
    <button type="button" role="radio" aria-checked="false" data-fmt="45">Feed <small>4:5</small></button>
+   <button type="button" role="radio" aria-checked="false" data-fmt="ambos">Os dois <small>baixa 2 arquivos</small></button>
   </div>
 
   <div id="sTamBox">
@@ -99,6 +106,10 @@ textarea{resize:vertical;min-height:60px}
    </div>
   </div>
 
+  <h2><span id="sNumOf">4</span> Oferta da semana</h2>
+  <input id="sOferta" placeholder="Ex.: 10x sem juros · Frete grátis · 10% no Pix" aria-label="Oferta da semana">
+  <p class="hint">Use · para separar. Aparece no fim do vídeo e na legenda. Artes que já têm oferta desenhada mantêm a delas.</p>
+
   <button class="btn pri sbig" id="sCriar" type="button">✨ Criar meu vídeo</button>
   <p class="sst" id="sst" role="status"></p>
   <div class="avisof" id="savis" hidden></div>
@@ -107,6 +118,11 @@ textarea{resize:vertical;min-height:60px}
   <summary><b>📁 Fotos e artes da campanha</b> <small id="sFotosN"></small></summary>
   <div id="sFotosIn"></div>
  </details>
+ <details class="card sfotos" id="sGal">
+  <summary><b>🎞 Vídeos já criados</b> <small id="sGalN"></small></summary>
+  <p class="hint" id="sGalVazio">Os vídeos que você baixar ficam guardados aqui para baixar de novo, copiar a legenda ou reabrir.</p>
+  <div class="gal" id="gal"></div>
+ </details>
  <details class="card sfotos">
   <summary><b>❓ Dúvidas rápidas</b></summary>
   <dl class="faq">
@@ -114,6 +130,8 @@ textarea{resize:vertical;min-height:60px}
    <dt>Como coloco artes novas?</dt><dd>Abra <b>Fotos e artes da campanha</b> e clique em <b>Adicionar fotos</b>. A IA marca sozinha onde ficam o rosto, o título e a oferta.</dd>
    <dt>Uma arte de Natal apareceu em janeiro</dt><dd>Clique na arte e preencha <b>Válida até</b>. Depois dessa data ela não aparece mais.</dd>
    <dt>Quero mudar um texto ou uma cena</dt><dd>Use o <b>⚙ Modo avançado</b>, no topo, para editar cada parte do vídeo.</dd>
+   <dt>Quero só as artes do kimono azul</dt><dd>Em <b>Quais artes?</b>, escolha a cor ou a campanha antes de criar.</dd>
+   <dt>Preciso do mesmo vídeo para stories e feed</dt><dd>Em <b>Onde vai postar?</b>, escolha <b>Os dois</b>. Baixa os dois arquivos de uma vez.</dd>
    <dt>O download demora?</dt><dd>O vídeo é gravado em tempo real: um vídeo de 10 segundos leva uns 10 segundos. Não feche a página enquanto isso.</dd>
   </dl>
  </details>
@@ -178,7 +196,7 @@ canvas{width:100%;height:100%;display:block}
  <button class="btn dark" id="novof" style="width:100%;max-width:400px;display:block;margin:-4px auto 8px;min-height:48px">🖼 Criar vídeo com fotos</button>
  <div class="opts" id="stOpts" style="max-width:400px;margin:0 auto 12px;justify-content:center">
   <label>Tamanho <select id="tam"><option value="curto">Curto (~6 s)</option><option value="medio" selected>Médio (~10 s)</option><option value="longo">Longo (~15 s)</option></select></label>
-  <label>Formato <select id="fmt"><option value="916">9:16 stories/reels</option><option value="45">4:5 feed</option></select></label>
+  <label>Formato <select id="fmt"><option value="916">9:16 stories/reels</option><option value="45">4:5 feed</option><option value="ambos">9:16 e 4:5</option></select></label>
  </div>
  <p class="info" id="nst" style="margin:-4px auto 10px;max-width:400px"></p>
  <div class="screen"><canvas id="cv" width="1080" height="1920" aria-label="Prévia do vídeo"></canvas><div class="load" id="load">Carregando cenas…</div></div>
@@ -253,6 +271,12 @@ body:not(.simples) #col-simples, body:not(.simples) #sAcoes{display:none}
 .sst{font-size:14px;margin:10px 0 0;min-height:20px}
 .sacoes{max-width:400px;margin:12px auto 0}
 .sfotos{margin-top:16px}.sfotos summary{cursor:pointer;font-size:16px;min-height:28px}.sfotos summary small{color:var(--mute);font-weight:500}
+.sub{font-size:14px;font-weight:700;margin:14px 0 6px;font-family:inherit}
+.gal{display:grid;gap:10px;margin-top:10px}
+.gitem{display:grid;grid-template-columns:54px minmax(0,1fr);gap:10px;border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--bg)}
+.gitem img{width:54px;height:96px;object-fit:cover;border-radius:6px;background:#0b1f2c}
+.gitem b{display:block;font-size:14px;overflow-wrap:anywhere}.gitem small{color:var(--mute)}
+.gitem .a{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.gitem .a button{min-height:36px;padding:5px 10px;font-size:13px}
 .faq dt{font-weight:700;margin-top:12px;font-size:14px}.faq dd{margin:4px 0 0;font-size:14px;color:var(--mute)}
 @media(max-width:520px){.esc{grid-template-columns:1fr}.como{flex-direction:column}}
 .dh{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel)}
@@ -695,13 +719,14 @@ async function play(record){
     add(AUD.whoosh, seg.a - 0.2, 0.22); ultimoW = seg.a;
   });
   const ci = T.segs.find(seg => R.cenas[seg.i].card || R.cenas[seg.i].final); if (ci) add(AUD.impacto, ci.a, 0.5);
-  let rec = null, chunks = [], mime = '', c45 = null, c45x = null;
+  let rec = null, chunks = [], mime = '', c45 = null, c45x = null, rec2 = null, chunks2 = [];
+  const fmtSel = $('fmt').value;
   if (record){
-    if ($('fmt').value === '45'){ c45 = document.createElement('canvas'); c45.width = W; c45.height = 1350; c45x = c45.getContext('2d'); }
-    const stream = (c45 || cv).captureStream(FPS); dest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
+    if (fmtSel !== '916'){ c45 = document.createElement('canvas'); c45.width = W; c45.height = 1350; c45x = c45.getContext('2d'); }
     mime = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) || '';
-    rec = new MediaRecorder(stream, {mimeType: mime, videoBitsPerSecond: 9e6, audioBitsPerSecond: 160000});
-    rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+    const grava = (canvas, pedacos) => { const st = canvas.captureStream(FPS); dest.stream.getAudioTracks().forEach(t => st.addTrack(t.clone())); const r = new MediaRecorder(st, {mimeType: mime, videoBitsPerSecond: 9e6, audioBitsPerSecond: 160000}); r.ondataavailable = e => e.data.size && pedacos.push(e.data); return r; };
+    rec = grava(fmtSel === '45' ? c45 : cv, chunks);
+    if (fmtSel === 'ambos') rec2 = grava(c45, chunks2);
   }
   const fim = new Promise(res => {
     playing = {srcs, raf: 0, done: res};
@@ -723,12 +748,17 @@ async function play(record){
       }
       playing.raf = requestAnimationFrame(loop);
     };
-    if (rec) rec.start(250);
+    if (rec) rec.start(250); if (rec2) rec2.start(250);
     playing.raf = requestAnimationFrame(loop);
   });
   $('info').textContent = record ? 'Gravando o vídeo em tempo real…' : `${T.total.toFixed(1)} s · ${T.segs.length} cenas · ${T.tr.nome} (${T.tr.bpm} BPM)`;
   await fim;
-  if (rec){ await new Promise(r => { rec.onstop = r; rec.stop(); }); return new Blob(chunks, {type: mime.split(';')[0] || 'video/webm'}); }
+  if (rec){
+    const tipo = mime.split(';')[0] || 'video/webm';
+    await Promise.all([rec, rec2].filter(Boolean).map(r => new Promise(ok => { r.onstop = ok; r.stop(); })));
+    if (rec2) return {v916: new Blob(chunks, {type: tipo}), v45: new Blob(chunks2, {type: tipo})};
+    return new Blob(chunks, {type: tipo});
+  }
 }
 
 /* quadro parado da cena selecionada (para editar) */
@@ -836,17 +866,68 @@ $('exp').onclick = async () => {
   if (playing) stop();
   const b = $('exp'); b.disabled = true; b.textContent = 'Gravando…';
   try {
-    const blob = await play(true);
-    const ext = blob.type.includes('mp4') ? 'mp4' : 'webm';
-    const nome = ((R.nome || 'video').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'video') + ($('fmt').value === '45' ? '-4x5' : '');
-    if (!downloads){ $('info').textContent = `Vídeo gravado (${(blob.size / 1e6).toFixed(1)} MB, ${ext}), mas o download só funciona com a página aberta no claude.ai.`; return; }
-    $('info').textContent = `Vídeo pronto (${(blob.size / 1e6).toFixed(1)} MB). Confirme para baixar.`;
-    await downloads.save({filename: `${nome}.${ext}`, data: blob});
-    $('info').textContent = `Vídeo salvo: ${nome}.${ext}` + (ext === 'webm' ? ' (este navegador grava em WebM; o Instagram e o TikTok aceitam, ou converta para MP4).' : '');
+    const fmtSel = $('fmt').value, res = await play(true);
+    const arquivos = fmtSel === 'ambos' ? [['Stories', res.v916], ['Feed', res.v45]] : [[fmtSel === '45' ? 'Feed' : 'Stories', res]];
+    const ext = arquivos[0][1].type.includes('mp4') ? 'mp4' : 'webm';
+    const base = nomeArquivo();
+    const poster = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.7));
+    salvaNaGaleria(arquivos, ext, base, poster).catch(() => {});
+    window.__ultimoExport = arquivos;
+    if (!downloads){ $('info').textContent = `Vídeo gravado (${arquivos.map(a => (a[1].size / 1e6).toFixed(1) + ' MB').join(' + ')}, ${ext}), mas o download só funciona com a página aberta no claude.ai.`; return; }
+    for (const [lugar, blob] of arquivos){
+      $('info').textContent = `Vídeo ${lugar} pronto (${(blob.size / 1e6).toFixed(1)} MB). Confirme para baixar.`;
+      await downloads.save({filename: `${base}_${lugar}.${ext}`, data: blob});
+    }
+    $('info').textContent = `Salvo: ${arquivos.map(a => `${base}_${a[0]}.${ext}`).join(' e ')}` + (ext === 'webm' ? ' (este navegador grava em WebM; o Instagram e o TikTok aceitam, ou converta para MP4).' : '');
   } catch (err) {
     $('info').textContent = err?.code === 'declined' ? 'Download cancelado.' : 'Não deu para exportar: ' + (err?.message || err?.code || 'erro');
   } finally { b.disabled = false; b.textContent = 'Exportar vídeo'; }
 };
+
+/* ---------- nome do arquivo e galeria ---------- */
+function nomeArquivo(){
+  const limpa = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, ' ').trim().split(/\s+/).filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1).toLowerCase()).join('');
+  const prod = limpa(tituloProduto()) || 'Kimono';
+  const cores = [...new Set(R.cenas.map(s => FIDX[s.foto || s.fundoFoto]?.cor).filter(c => NOMECOR[c] && c !== 'varias'))];
+  const cor = cores.length === 1 ? NOMECOR[cores[0]] : '';
+  const d = new Date(), dt = String(d.getDate()).padStart(2, '0') + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getHours()).padStart(2, '0') + String(d.getMinutes()).padStart(2, '0');
+  return ['Mormaii', prod, cor, R.tipo === 'fotos' ? 'Fotos' : 'Cenas', dt].filter(Boolean).join('_');
+}
+let GAL = [];
+async function salvaNaGaleria(arquivos, ext, base, poster){
+  if (!assets || !db) return;
+  const ups = [];
+  for (const [lugar, blob] of arquivos){ const u = await assets.upload(blob); ups.push({lugar, url: u.url, asset: u.id, size: blob.size}); }
+  const p = poster ? await assets.upload(poster) : null;
+  await db.collection('galeria').add({nome: base, ext, arquivos: ups, poster: p ? p.url : '', posterAsset: p ? p.id : '', legenda: $('legbox').hidden ? '' : $('legtxt').value.slice(0, 2200),
+    roteiro: JSON.stringify(R, (k, v) => k.startsWith('_') ? undefined : v), criado: Date.now()});
+}
+function renderGaleria(){
+  $('sGalN').textContent = GAL.length ? `(${GAL.length})` : ''; $('sGalVazio').hidden = !!GAL.length;
+  const dt = t => new Date(t).toLocaleString('pt-BR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});
+  $('gal').innerHTML = GAL.map(g => `<div class="gitem" data-g="${esc(g._id)}">
+    ${g.poster && String(g.poster).startsWith('/_blob/') ? `<img alt="" src="${esc(g.poster)}" loading="lazy">` : '<img alt="">'}
+    <div><b>${esc(g.nome)}</b><small>${esc(dt(g.criado))} · ${esc((g.arquivos || []).map(a => a.lugar).join(' + '))}</small>
+     <div class="a">${(g.arquivos || []).map((a, i) => `<button class="btn" data-baixa="${i}">⬇ ${esc(a.lugar)}</button>`).join('')}
+      ${g.legenda ? '<button class="btn" data-leg="1">📋 Legenda</button>' : ''}<button class="btn" data-abre="1">Reabrir</button><button class="btn" data-apaga="1">Apagar</button></div></div></div>`).join('');
+}
+$('gal').addEventListener('click', async e => {
+  const it = e.target.closest('[data-g]'), b = e.target.closest('button'); if (!it || !b) return;
+  const g = GAL.find(x => x._id === it.dataset.g); if (!g) return;
+  if (b.dataset.baixa != null){
+    const a = g.arquivos[+b.dataset.baixa]; if (!a || !String(a.url).startsWith('/_blob/')) return;
+    if (!downloads){ $('sst').textContent = 'O download só funciona com a página aberta no claude.ai.'; return; }
+    b.disabled = true; try { const blob = await (await fetch(a.url)).blob(); await downloads.save({filename: `${g.nome}_${a.lugar}.${g.ext || 'mp4'}`, data: blob}); } catch {} finally { b.disabled = false; }
+  } else if (b.dataset.leg){
+    try { await navigator.clipboard.writeText(g.legenda); b.textContent = '✓ Copiada'; } catch { b.textContent = 'Não deu'; } setTimeout(() => b.textContent = '📋 Legenda', 1600);
+  } else if (b.dataset.abre){
+    try { stop(); R = JSON.parse(g.roteiro); sel = 0; renderRows(); await preparaFotos(); refresh(0); $('sAcoes').hidden = false; if (g.legenda){ $('legbox').hidden = false; $('legtxt').value = g.legenda; } $('sst').textContent = `Reaberto: ${g.nome}. Assista ou baixe de novo.`; document.querySelector('.screen').scrollIntoView({behavior: 'smooth', block: 'center'}); } catch { $('sst').textContent = 'Não deu para reabrir esse vídeo.'; }
+  } else if (b.dataset.apaga){
+    if (b.dataset.ok !== '1'){ b.dataset.ok = '1'; b.textContent = 'Confirmar?'; setTimeout(() => { b.dataset.ok = ''; b.textContent = 'Apagar'; }, 3000); return; }
+    b.disabled = true;
+    try { await db.doc('galeria/' + g._id).delete(); for (const a of [...(g.arquivos || []).map(x => x.asset), g.posterAsset].filter(Boolean)) await assets.delete(a).catch(() => {}); } catch { b.disabled = false; }
+  }
+});
 
 /* ---------- IA ---------- */
 let HIST = [];
@@ -947,7 +1028,7 @@ function avisoValidade(){
   const ok = FOTOS.filter(vigente), vencendo = ok.filter(f => f.valido_ate && f.valido_ate <= em7);
   const dm = d => d.slice(8, 10) + '/' + d.slice(5, 7), el = $('favis'), msgs = [];
   if (ok.length < 4) msgs.push(`Só ${ok.length} arte(s) válida(s) hoje. Adicione fotos novas para os vídeos não ficarem repetidos.`);
-  const nomeArte = f => { const d = String(f.desc || f.id).replace(/\(.*?\)/g, ''); const [a, b] = d.split(':'); return `"${((/^close/i.test(a) && b ? b.split(',')[0] : a) || f.id).trim().slice(0, 40)}"`; };
+  const nomeArte = f => `"${nomeArteCurto(f)}"`;
   if (vencendo.length) msgs.push(`Vencem nos próximos 7 dias: ${[...new Set(vencendo.map(f => `${nomeArte(f)} (${dm(f.valido_ate)})`))].join(', ')}.`);
   const fim = ok.map(f => f.valido_ate).filter(Boolean).sort().at(-1);
   if (ok.length >= 4 && ok.filter(f => !f.valido_ate).length < 4 && fim) msgs.push(`Depois de ${dm(fim)} sobra(m) só ${ok.filter(f => !f.valido_ate).length} arte(s): suba artes novas até lá.`);
@@ -959,9 +1040,27 @@ function rnd(a, b){ return a + Math.random() * (b - a); }
 function embaralha(a){ for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function desenho(f){ return f.serie || String(f.desc || f.id).toLowerCase().replace(/\(.*?\)|azul|preto|branco|feed|stories/g, '').trim(); }
 const TAM = {curto: {n: 3, el: 1, d: [1.2, 1.5], fim: 2.4, card: 2.8}, medio: {n: 4, el: 2, d: [0.8, 1.3], fim: 2.3, card: 3.2}, longo: {n: 6, el: 3, d: [1.1, 1.5], fim: 2.8, card: 3.6}};
+function roteiroUmaArte(lista, tm){
+  // filtro com um só desenho: passeia pelos elementos das versões dessa arte
+  const C = [], v = embaralha([...lista]), f0 = v[0], ord = ['rosto', 'titulo', 'produto', 'detalhe', 'oferta'];
+  v.forEach((f, k) => ord.filter(e => (f.caixas || {})[e]).slice(k ? 1 : 0, k ? 3 : 4).forEach(e => C.push({foto: f.id, elemento: e, dur: +rnd(...tm.d).toFixed(2)})));
+  if (!C.length) C.push({foto: f0.id, elemento: 'desce', dur: 2});
+  const fim = v.find(f => (f.caixas || {}).cta) || f0;
+  const lim = {curto: 3, medio: 6, longo: 9}[$('tam').value] || 6;
+  const corpo = C.slice(0, lim);
+  if ((fim.caixas || {}).cta) corpo.push({foto: fim.id, elemento: 'abre', dur: tm.fim, final: true});
+  else corpo.push({card: true, fundoFoto: fim.id, dur: tm.card, eyebrow: 'Mormaii Jiu-Jitsu', titulo: tituloProduto(), oferta: ofertaItens(), cta: 'Compre no site'});
+  return {tipo: 'fotos', nome: `Fotos · ${nomeArteCurto(f0)}`, trilha: TRILHAS[Math.floor(Math.random() * TRILHAS.length)].id, eyebrow: '', cenas: corpo, _fotos: v.map(f => f.id).sort()};
+}
+const ofertaItens = () => ($('oferta').value || '').split(/·|,/).map(x => x.trim()).filter(Boolean).slice(0, 3);
+const nomeArteCurto = f => { if (f.campanha) return String(f.campanha).slice(0, 40); const d = String(f.desc || f.id).replace(/\(.*?\)/g, ''); const [a, b] = d.split(':'); return ((/^close/i.test(a) && b ? b.split(',')[0] : a) || f.id).trim().slice(0, 40); };
+function filtroArtes(f){ return (!S.cor || f.cor === S.cor) && (!S.serie || desenho(f) === S.serie); }
 function criaRoteiroFotos(){
   const tm = TAM[$('tam').value] || TAM.medio, n = tm.n;
-  const ATIVAS = FOTOS.filter(vigente);
+  const filtrado = !!(S.cor || S.serie);
+  const ATIVAS = FOTOS.filter(vigente).filter(f => !filtrado || filtroArtes(f));
+  if (filtrado && !ATIVAS.length) throw new Error('Nenhuma arte válida com esse filtro. Escolha "Todas".');
+  if (filtrado && new Set(ATIVAS.map(desenho)).size < 2) return roteiroUmaArte(ATIVAS, tm);
   if (ATIVAS.length < 2) throw new Error(FOTOS.length >= 2 ? 'As artes do catálogo estão vencidas (validade). Adicione fotos novas ou puxe do Drive.' : 'Adicione pelo menos 2 fotos.');
   const usadas = new Set(HISTF.slice(0, 10).map(h => (h.fotos || []).join(',')));
   let esc_ = [];
@@ -990,7 +1089,7 @@ function criaRoteiroFotos(){
   }
   if ((fim.caixas || {}).oferta && tm.el > 1) tom(fim, 'oferta', rnd(1.0, 1.3));
   if ((fim.caixas || {}).cta) tom(fim, 'abre', tm.fim, {final: true});
-  else C.push({card: true, fundoFoto: fim.id, dur: tm.card, eyebrow: 'Mormaii Jiu-Jitsu', titulo: tituloProduto(), oferta: ($('oferta').value || '').split(/·|,/).map(x => x.trim()).filter(Boolean).slice(0, 3), cta: 'Compre no site'});
+  else C.push({card: true, fundoFoto: fim.id, dur: tm.card, eyebrow: 'Mormaii Jiu-Jitsu', titulo: tituloProduto(), oferta: ofertaItens(), cta: 'Compre no site'});
   const tr = TRILHAS.map(t => t.id).filter(t => t !== (HISTF[0] || {}).trilha);
   const nomes = {preto: 'Kimono preto', azul: 'Kimono azul', branco: 'Kimono branco'};
   return {tipo: 'fotos', nome: `Fotos · ${(g.desc || g.id).split(/[:,]/)[0].slice(0, 40)}`, trilha: tr[Math.floor(Math.random() * tr.length)] || TRILHAS[0].id, eyebrow: '', cenas: C, _fotos: esc_.map(f => f.id).sort()};
@@ -1048,7 +1147,19 @@ function modoSimples(on){
   try { localStorage.setItem('estudio-modo', on ? 's' : 'a'); } catch {}
 }
 $('modo').onclick = () => modoSimples(!document.body.classList.contains('simples'));
-document.querySelectorAll('[data-fonte]').forEach(b => b.onclick = () => { S.fonte = b.dataset.fonte; marca(0, 'fonte', S.fonte); $('sTamBox').hidden = S.fonte !== 'fotos'; });
+document.querySelectorAll('[data-fonte]').forEach(b => b.onclick = () => { S.fonte = b.dataset.fonte; marca(0, 'fonte', S.fonte); $('sTamBox').hidden = $('sArtesBox').hidden = S.fonte !== 'fotos'; $('sNumOf').textContent = S.fonte === 'fotos' ? '4' : '3'; });
+const NOMECOR = {azul: 'Azul', preto: 'Preto', branco: 'Branco', varias: 'Várias'};
+function filtrosArtes(){
+  const ok = FOTOS.filter(vigente), cores = [...new Set(ok.map(f => f.cor).filter(c => NOMECOR[c]))];
+  if (S.cor && !cores.includes(S.cor)) S.cor = '';
+  $('sCores').innerHTML = [['', 'Todas'], ...cores.map(c => [c, NOMECOR[c]])].map(([c, n]) => `<button type="button" role="radio" aria-checked="${(S.cor || '') === c}" data-cor="${c}">${n} <small>${ok.filter(f => !c || f.cor === c).length}</small></button>`).join('');
+  const series = []; ok.forEach(f => { const d = desenho(f); if (!series.some(x => x[0] === d)) series.push([d, nomeArteCurto(f)]); });
+  if (S.serie && !series.some(x => x[0] === S.serie)) S.serie = '';
+  $('sSerie').innerHTML = `<option value="">Todas as campanhas</option>` + series.map(([d, n]) => `<option value="${esc(d)}" ${S.serie === d ? 'selected' : ''}>${esc(n)}</option>`).join('');
+}
+$('sCores').onclick = e => { const b = e.target.closest('[data-cor]'); if (!b) return; S.cor = b.dataset.cor; filtrosArtes(); };
+$('sSerie').onchange = () => { S.serie = $('sSerie').value; };
+$('sOferta').addEventListener('input', () => { $('oferta').value = $('sOferta').value; $('oferta').dispatchEvent(new Event('input')); });
 document.querySelectorAll('[data-fmt]').forEach(b => b.onclick = () => { $('fmt').value = b.dataset.fmt; marca(0, 'fmt', b.dataset.fmt); });
 document.querySelectorAll('[data-tam]').forEach(b => b.onclick = () => { $('tam').value = b.dataset.tam; marca(0, 'tam', b.dataset.tam); });
 async function sCriar(){
@@ -1072,7 +1183,8 @@ $('sBaixar').onclick = async () => {
 };
 // aviso de validade também no modo simples
 new MutationObserver(() => { $('savis').hidden = $('favis').hidden; $('savis').textContent = $('favis').textContent; }).observe($('favis'), {attributes: true, childList: true, characterData: true, subtree: true});
-new MutationObserver(() => { $('sFotosN').textContent = `(${$('fgrid').children.length})`; }).observe($('fgrid'), {childList: true});
+new MutationObserver(() => { $('sFotosN').textContent = `(${$('fgrid').children.length})`; filtrosArtes(); }).observe($('fgrid'), {childList: true});
+setInterval(() => { if (document.activeElement !== $('sOferta') && $('sOferta').value !== $('oferta').value) $('sOferta').value = $('oferta').value; }, 1500);
 { let m = 's'; try { m = localStorage.getItem('estudio-modo') || 's'; } catch {} modoSimples(m !== 'a'); }
 
 /* produto, oferta e ideia ficam salvos para o botão */
@@ -1084,7 +1196,7 @@ async function carregaAudio(nome, url){ const r = await fetch(url); AUD[nome] = 
 (async () => {
   try {
     [BASE, TRILHAS, FOTOS_BASE] = await Promise.all([fetch('cenas.json').then(r => r.json()), fetch('audio/trilhas.json').then(r => r.json()), fetch('fotos.json').then(r => r.json())]);
-    rebuildCat(); rebuildFotos();
+    rebuildCat(); rebuildFotos(); $('sOferta').value = $('oferta').value;
     $('trilha').innerHTML = TRILHAS.map(t => `<option value="${esc(t.id)}">${esc(t.nome)} · ${t.bpm} BPM</option>`).join('');
     $('presets').innerHTML = PRESETS.map((p, i) => `<button class="btn" data-p="${i}">${esc(p.nome)}<small>${p.cenas.length} cenas · ${esc(p.eyebrow)}</small></button>`).join('');
     $('presets').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; stop(); R = clone(PRESETS[+b.dataset.p]); sel = 0; renderRows(); refresh(0); };
@@ -1250,7 +1362,7 @@ $('rclose').onclick = () => $('rev').close();
 /* ================= fotos enviadas e Google Drive ================= */
 function setF(msg, p, err){ $('fst').textContent = msg; $('fst').className = 'hint' + (err ? ' err' : ''); $('fbar').hidden = p == null; if (p != null) $('fbar').querySelector('i').style.width = Math.round(p * 100) + '%'; }
 const PROMPT_FOTO = `Esta é uma arte de anúncio (Mormaii, kimono de Jiu-Jitsu). Ache os elementos visuais e devolva SÓ um JSON assim (coordenadas de 0 a 1, relativas à imagem inteira, [x0, y0, x1, y1]):
-{"desc": "frase curta do que a arte mostra", "serie": "nome-curto-do-desenho", "cor": "azul|branco|preto|varias|nenhuma", "valido_ate": "AAAA-MM-DD ou vazio",
+{"desc": "frase curta do que a arte mostra", "campanha": "nome curto da campanha, pela frase principal (ex.: Não espere janeiro)", "serie": "nome-curto-do-desenho", "cor": "azul|branco|preto|varias|nenhuma", "valido_ate": "AAAA-MM-DD ou vazio",
  "caixas": {"rosto": [...], "titulo": [...], "produto": [...], "detalhe": [...], "oferta": [...], "cta": [...]}}
 - rosto: o rosto da pessoa (cabeça inteira). titulo: o bloco da frase principal inteiro (todas as linhas).
 - produto: o kimono/pessoa de corpo inteiro ou a peça. detalhe: closes ou destaques do produto, se houver.
@@ -1271,7 +1383,7 @@ async function importaFoto(blob, nome, k, extra){
   if (sample){ try { const r = await sample(PROMPT_FOTO, {images: [peq], modelTier: 'default', cache: false}); a = {...a, ...soJSON(r.text)}; } catch {} }
   const cx = {}; for (const [kk, b] of Object.entries(a.caixas || {})) if (EL_OK.includes(kk) && Array.isArray(b) && b.length === 4 && b.every(v => isFinite(+v))) cx[kk] = b.map(v => Math.min(1, Math.max(0, +v)));
   const id = proximaFoto()(k);
-  await db.doc('fotos/' + id).set({id, url: up.url, asset: up.id, desc: String(a.desc || nome).slice(0, 120), valido_ate: /^\d{4}-\d{2}-\d{2}$/.test(a.valido_ate || '') ? a.valido_ate : '', serie: String(a.serie || '').slice(0, 60), cor: String(a.cor || ''), caixas: cx, user: true, criado: Date.now(), ...(extra || {})});
+  await db.doc('fotos/' + id).set({id, url: up.url, asset: up.id, desc: String(a.desc || nome).slice(0, 120), campanha: String(a.campanha || '').slice(0, 50), valido_ate: /^\d{4}-\d{2}-\d{2}$/.test(a.valido_ate || '') ? a.valido_ate : '', serie: String(a.serie || '').slice(0, 60), cor: String(a.cor || ''), caixas: cx, user: true, criado: Date.now(), ...(extra || {})});
   return id;
 }
 $('ffile').addEventListener('change', async e => {
@@ -1416,6 +1528,7 @@ window.claude?.use?.('db').then(d => {
   d.collection('cenas').onSnapshot(sn => { USER = sn.docs.map(x => ({...x.data(), _id: x.id})).filter(c => c.url && String(c.url).startsWith('/_blob/')).sort((a, b) => a.id < b.id ? -1 : 1); rebuildCat(); if ($('rev').open) renderRev(); }, () => {});
   d.collection('historico').orderBy('criado', 'desc').limit(40).onSnapshot(sn => { HIST = sn.docs.map(x => x.data()); }, () => {});
   d.doc('config/padrao').get().then(sn => { if (sn.exists){ const c = sn.data(); ['produto', 'detalhes', 'oferta', 'ideia'].forEach(k => { if (typeof c[k] === 'string' && document.activeElement !== $(k)) $(k).value = c[k]; }); } }).catch(() => {});
+  d.collection('galeria').orderBy('criado', 'desc').limit(30).onSnapshot(sn => { GAL = sn.docs.map(x => ({...x.data(), _id: x.id})); renderGaleria(); }, () => {});
   d.collection('ajustes_fotos').onSnapshot(sn => { AJUSTES = {}; sn.docs.forEach(x => { const a = x.data(); if (/^F\d+$/.test(a.id || '')) AJUSTES[a.id] = {caixas: a.caixas || {}, valido_ate: a.valido_ate || ''}; }); rebuildFotos(); }, () => {});
   d.collection('fotos').onSnapshot(sn => { FOTOS_USER = sn.docs.map(x => x.data()).filter(f => f.url && String(f.url).startsWith('/_blob/') && /^G\d+$/.test(f.id)).sort((a, b) => a.id < b.id ? -1 : 1); rebuildFotos(); }, () => {});
   d.collection('historico_fotos').orderBy('criado', 'desc').limit(20).onSnapshot(sn => { HISTF = sn.docs.map(x => x.data()); }, () => {});
