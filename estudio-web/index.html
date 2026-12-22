@@ -70,9 +70,54 @@ textarea{resize:vertical;min-height:60px}
 .srow .ck input{width:18px;height:18px;min-height:0}
 @media(max-width:520px){.srow .g{grid-template-columns:minmax(0,1fr)}}
 </style>
-<header><div class="r"><h1>Estúdio de <b>vídeos</b></h1><p>Gera vídeos 9:16 com cenas das referências Mormaii ou a partir das fotos e artes. Tudo roda aqui no navegador.</p></div></header>
+<header><div class="r"><h1>Estúdio de <b>vídeos</b></h1><p>Vídeos prontos para anúncio da Mormaii em 3 cliques.</p>
+ <button class="btn modo" id="modo" type="button" aria-pressed="false">⚙ Modo avançado</button></div></header>
 
 <main>
+<section id="col-simples">
+ <div class="card simp">
+  <ol class="como"><li><b>Escolha</b> o material e onde vai postar</li><li><b>Crie</b> o vídeo com um clique</li><li><b>Baixe</b> o vídeo e copie a legenda</li></ol>
+
+  <h2><span>1</span> O que você quer usar?</h2>
+  <div class="esc" role="radiogroup" aria-label="Material do vídeo">
+   <button type="button" role="radio" aria-checked="true" data-fonte="fotos"><b>📸 Fotos e artes</b><small>Transforma as artes da campanha em vídeo</small></button>
+   <button type="button" role="radio" aria-checked="false" data-fonte="videos"><b>🎬 Cenas de vídeo</b><small>A IA monta com cenas de treino e escreve os textos</small></button>
+  </div>
+
+  <h2><span>2</span> Onde vai postar?</h2>
+  <div class="chips" role="radiogroup" aria-label="Formato">
+   <button type="button" role="radio" aria-checked="true" data-fmt="916">Stories e Reels <small>vertical</small></button>
+   <button type="button" role="radio" aria-checked="false" data-fmt="45">Feed <small>4:5</small></button>
+  </div>
+
+  <div id="sTamBox">
+   <h2><span>3</span> Qual duração?</h2>
+   <div class="chips" role="radiogroup" aria-label="Duração">
+    <button type="button" role="radio" aria-checked="false" data-tam="curto">Curto <small>~6 s</small></button>
+    <button type="button" role="radio" aria-checked="true" data-tam="medio">Médio <small>~10 s</small></button>
+    <button type="button" role="radio" aria-checked="false" data-tam="longo">Longo <small>~15 s</small></button>
+   </div>
+  </div>
+
+  <button class="btn pri sbig" id="sCriar" type="button">✨ Criar meu vídeo</button>
+  <p class="sst" id="sst" role="status"></p>
+  <div class="avisof" id="savis" hidden></div>
+ </div>
+ <details class="card sfotos" id="sFotos">
+  <summary><b>📁 Fotos e artes da campanha</b> <small id="sFotosN"></small></summary>
+  <div id="sFotosIn"></div>
+ </details>
+ <details class="card sfotos">
+  <summary><b>❓ Dúvidas rápidas</b></summary>
+  <dl class="faq">
+   <dt>O vídeo saiu repetido ou não gostei</dt><dd>Clique em <b>Criar outro</b>. Cada clique escolhe outras artes, outra ordem e outra música.</dd>
+   <dt>Como coloco artes novas?</dt><dd>Abra <b>Fotos e artes da campanha</b> e clique em <b>Adicionar fotos</b>. A IA marca sozinha onde ficam o rosto, o título e a oferta.</dd>
+   <dt>Uma arte de Natal apareceu em janeiro</dt><dd>Clique na arte e preencha <b>Válida até</b>. Depois dessa data ela não aparece mais.</dd>
+   <dt>Quero mudar um texto ou uma cena</dt><dd>Use o <b>⚙ Modo avançado</b>, no topo, para editar cada parte do vídeo.</dd>
+   <dt>O download demora?</dt><dd>O vídeo é gravado em tempo real: um vídeo de 10 segundos leva uns 10 segundos. Não feche a página enquanto isso.</dd>
+  </dl>
+ </details>
+</section>
 <section id="col-ger">
  <div class="card">
   <h2>Gerar com IA</h2>
@@ -99,6 +144,7 @@ textarea{resize:vertical;min-height:60px}
   <p class="hint" id="ucount"></p>
  </div>
  <div class="card" style="margin-top:16px">
+  <div id="cardFotos">
   <h2>Fotos → vídeo</h2>
   <p class="hint" style="margin-top:0">Artes e fotos viram vídeo: a câmera passa pelo rosto, título, produto e oferta de cada arte, na batida da música, sem cortar o texto, e fecha na arte inteira.</p>
   <div class="up" style="margin-top:10px">
@@ -110,7 +156,8 @@ textarea{resize:vertical;min-height:60px}
   <p class="hint" id="fst"></p>
   <div class="avisof" id="favis" hidden></div>
   <div class="fgrid" id="fgrid"></div>
-  <p class="hint">Clique numa foto para ajustar as caixas ou a validade.</p>
+  <p class="hint">Clique numa foto para ajustar onde ficam rosto, título e oferta, ou a data de validade.</p>
+  </div>
  </div>
 </section>
 
@@ -129,7 +176,7 @@ canvas{width:100%;height:100%;display:block}
 <section id="col-stage"><div class="stage">
  <button class="btn pri" id="novo" style="width:100%;max-width:400px;display:block;margin:0 auto 12px;min-height:56px;font-size:17px">✨ Criar vídeo novo</button>
  <button class="btn dark" id="novof" style="width:100%;max-width:400px;display:block;margin:-4px auto 8px;min-height:48px">🖼 Criar vídeo com fotos</button>
- <div class="opts" style="max-width:400px;margin:0 auto 12px;justify-content:center">
+ <div class="opts" id="stOpts" style="max-width:400px;margin:0 auto 12px;justify-content:center">
   <label>Tamanho <select id="tam"><option value="curto">Curto (~6 s)</option><option value="medio" selected>Médio (~10 s)</option><option value="longo">Longo (~15 s)</option></select></label>
   <label>Formato <select id="fmt"><option value="916">9:16 stories/reels</option><option value="45">4:5 feed</option></select></label>
  </div>
@@ -141,8 +188,13 @@ canvas{width:100%;height:100%;display:block}
   <button class="btn pri" id="exp">Exportar vídeo</button>
   <button class="btn" id="leg">Legenda do post</button>
  </div>
+ <div class="sacoes" id="sAcoes" hidden>
+  <button class="btn pri sbig" id="sBaixar" type="button">⬇ Baixar vídeo</button>
+  <div class="ctr" style="margin-top:8px"><button class="btn" id="sPlay" type="button">▶ Assistir de novo</button><button class="btn" id="sOutro" type="button">🔄 Criar outro</button></div>
+ </div>
  <p class="info" id="info"></p>
  <div id="legbox" hidden style="max-width:400px;margin:8px auto 0">
+  <label for="legtxt" style="margin-top:4px">Legenda para o post</label>
   <textarea id="legtxt" rows="8" aria-label="Legenda do post"></textarea>
   <div class="ctr" style="margin-top:6px"><button class="btn" id="legcopy">Copiar legenda</button><button class="btn" id="legnova">Outra versão</button></div>
  </div>
@@ -178,6 +230,31 @@ dialog::backdrop{background:rgba(3,10,15,.7)}
 .fgrid div{cursor:pointer}
 .avisof{background:#fff4d6;color:#5b4300;border-radius:8px;padding:8px 10px;font-size:13px;margin-top:10px}
 @media (max-width:700px){.fedb{grid-template-columns:1fr}}
+header .r{align-items:center}
+.modo{margin-left:auto;background:transparent;color:#cfe0e8;border-color:#2b4656}
+.modo[aria-pressed="true"]{background:var(--teal);color:var(--tink);border-color:transparent}
+body.simples main{grid-template-columns:minmax(0,440px) minmax(0,400px);justify-content:center}
+body.simples #col-ger, body.simples #col-rot, body.simples #novo, body.simples #novof, body.simples #stOpts, body.simples #nst, body.simples #exp, body.simples #leg, body.simples #play{display:none !important}
+body.simples #fbot, body.simples #cardFotos > h2, body.simples #favis{display:none !important}
+body:not(.simples) #col-simples, body:not(.simples) #sAcoes{display:none}
+@media(max-width:860px){body.simples main{grid-template-columns:minmax(0,1fr)}}
+.simp h2{font-size:22px;margin:18px 0 8px;display:flex;align-items:center;gap:8px}
+.simp h2 span{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;font:700 15px system-ui}
+.como{display:flex;gap:8px;list-style:none;padding:0;margin:0 0 4px;counter-reset:c;font-size:13px;color:var(--mute)}
+.como li{flex:1;background:var(--bg);border-radius:10px;padding:8px 10px}
+.esc{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.esc button,.chips button{border:2px solid var(--line);background:var(--bg);border-radius:12px;text-align:left;padding:12px;min-height:44px;color:var(--ink)}
+.esc b{display:block;font-size:16px}.esc small{display:block;color:var(--mute);margin-top:4px;font-size:12.5px;line-height:1.3}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{font-weight:700;font-size:15px;padding:10px 14px}
+.chips small{font-weight:500;color:var(--mute);margin-left:4px}
+.esc [aria-checked="true"],.chips [aria-checked="true"]{border-color:var(--teal);box-shadow:0 0 0 2px var(--teal) inset;background:light-dark(#e9fbf8,#0f2c33)}
+.sbig{width:100%;min-height:58px;font-size:18px;margin-top:20px}
+.sst{font-size:14px;margin:10px 0 0;min-height:20px}
+.sacoes{max-width:400px;margin:12px auto 0}
+.sfotos{margin-top:16px}.sfotos summary{cursor:pointer;font-size:16px;min-height:28px}.sfotos summary small{color:var(--mute);font-weight:500}
+.faq dt{font-weight:700;margin-top:12px;font-size:14px}.faq dd{margin:4px 0 0;font-size:14px;color:var(--mute)}
+@media(max-width:520px){.esc{grid-template-columns:1fr}.como{flex-direction:column}}
 .dh{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel)}
 .dh h3{font-size:22px;margin-right:auto}
 .chip{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:600;min-height:36px}
@@ -870,9 +947,10 @@ function avisoValidade(){
   const ok = FOTOS.filter(vigente), vencendo = ok.filter(f => f.valido_ate && f.valido_ate <= em7);
   const dm = d => d.slice(8, 10) + '/' + d.slice(5, 7), el = $('favis'), msgs = [];
   if (ok.length < 4) msgs.push(`Só ${ok.length} arte(s) válida(s) hoje. Adicione fotos novas para os vídeos não ficarem repetidos.`);
-  if (vencendo.length) msgs.push(`${vencendo.length} arte(s) vencem nos próximos 7 dias: ${vencendo.map(f => `${f.id} (${dm(f.valido_ate)})`).join(', ')}.`);
+  const nomeArte = f => { const d = String(f.desc || f.id).replace(/\(.*?\)/g, ''); const [a, b] = d.split(':'); return `"${((/^close/i.test(a) && b ? b.split(',')[0] : a) || f.id).trim().slice(0, 40)}"`; };
+  if (vencendo.length) msgs.push(`Vencem nos próximos 7 dias: ${[...new Set(vencendo.map(f => `${nomeArte(f)} (${dm(f.valido_ate)})`))].join(', ')}.`);
   const fim = ok.map(f => f.valido_ate).filter(Boolean).sort().at(-1);
-  if (ok.length >= 4 && ok.filter(f => !f.valido_ate).length < 4 && fim) msgs.push(`Depois de ${dm(fim)} sobram ${ok.filter(f => !f.valido_ate).length} arte(s) sem data de validade.`);
+  if (ok.length >= 4 && ok.filter(f => !f.valido_ate).length < 4 && fim) msgs.push(`Depois de ${dm(fim)} sobra(m) só ${ok.filter(f => !f.valido_ate).length} arte(s): suba artes novas até lá.`);
   el.hidden = !msgs.length; el.textContent = msgs.join(' ');
 }
 const hojeISO = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
@@ -959,6 +1037,43 @@ Regras: português do Brasil; 1ª linha forte (gancho) com no máximo 8 palavras
 }
 $('leg').onclick = fazLegenda; $('legnova').onclick = fazLegenda;
 $('legcopy').onclick = async e => { const b = e.target; try { await navigator.clipboard.writeText($('legtxt').value); b.textContent = 'Copiada'; } catch { $('legtxt').select(); b.textContent = 'Selecione e copie (Ctrl+C)'; } setTimeout(() => b.textContent = 'Copiar legenda', 1800); };
+
+/* ================= modo simples (padrão) ================= */
+const S = {fonte: 'fotos'}, CASA_FOTOS = $('cardFotos').parentElement;
+function marca(grupo, attr, val){ document.querySelectorAll(`[data-${attr}]`).forEach(b => b.setAttribute('aria-checked', String(b.dataset[attr] === val))); }
+function modoSimples(on){
+  document.body.classList.toggle('simples', on); $('modo').setAttribute('aria-pressed', String(!on));
+  $('modo').textContent = on ? '⚙ Modo avançado' : '← Voltar ao modo simples';
+  (on ? $('sFotosIn') : CASA_FOTOS).appendChild($('cardFotos'));
+  try { localStorage.setItem('estudio-modo', on ? 's' : 'a'); } catch {}
+}
+$('modo').onclick = () => modoSimples(!document.body.classList.contains('simples'));
+document.querySelectorAll('[data-fonte]').forEach(b => b.onclick = () => { S.fonte = b.dataset.fonte; marca(0, 'fonte', S.fonte); $('sTamBox').hidden = S.fonte !== 'fotos'; });
+document.querySelectorAll('[data-fmt]').forEach(b => b.onclick = () => { $('fmt').value = b.dataset.fmt; marca(0, 'fmt', b.dataset.fmt); });
+document.querySelectorAll('[data-tam]').forEach(b => b.onclick = () => { $('tam').value = b.dataset.tam; marca(0, 'tam', b.dataset.tam); });
+async function sCriar(){
+  const b = $('sCriar'), st = $('sst'); if (!actx) actx = new AudioContext(); actx.resume().catch(() => {});
+  b.disabled = true; $('sOutro').disabled = true; b.textContent = 'Criando…'; st.className = 'sst'; st.textContent = S.fonte === 'fotos' ? 'Escolhendo as artes e montando o vídeo…' : 'A IA está escolhendo as cenas e escrevendo os textos (uns 20 segundos)…';
+  try {
+    const ok = S.fonte === 'fotos' ? await criarComFotos() : await criarNovo();
+    if (!ok){ st.className = 'sst err'; st.textContent = $('nst').textContent || 'Não deu para criar. Tente de novo.'; return; }
+    st.textContent = 'Pronto! Assista ao lado. Se gostou, clique em Baixar vídeo. Se não, Criar outro.';
+    $('sAcoes').hidden = false; $('info').textContent = '';
+    if (innerWidth < 860) document.querySelector('.screen').scrollIntoView({behavior: 'smooth', block: 'start'});
+    play(false).catch(() => {});
+    fazLegenda();
+  } finally { b.disabled = false; $('sOutro').disabled = false; b.textContent = '✨ Criar meu vídeo'; }
+}
+$('sCriar').onclick = sCriar; $('sOutro').onclick = sCriar;
+$('sPlay').onclick = () => { if (!actx) actx = new AudioContext(); actx.resume().catch(() => {}); play(false).catch(() => {}); };
+$('sBaixar').onclick = async () => {
+  const b = $('sBaixar'); b.disabled = true; b.textContent = 'Gravando o vídeo… não feche a página';
+  try { await $('exp').onclick(); } finally { b.disabled = false; b.textContent = '⬇ Baixar vídeo'; }
+};
+// aviso de validade também no modo simples
+new MutationObserver(() => { $('savis').hidden = $('favis').hidden; $('savis').textContent = $('favis').textContent; }).observe($('favis'), {attributes: true, childList: true, characterData: true, subtree: true});
+new MutationObserver(() => { $('sFotosN').textContent = `(${$('fgrid').children.length})`; }).observe($('fgrid'), {childList: true});
+{ let m = 's'; try { m = localStorage.getItem('estudio-modo') || 's'; } catch {} modoSimples(m !== 'a'); }
 
 /* produto, oferta e ideia ficam salvos para o botão */
 let tCfg = 0;
