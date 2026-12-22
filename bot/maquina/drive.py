@@ -42,7 +42,7 @@ def sincronizar(log=print, baixar=True):
         ext = local.suffix.lower()
         if ext not in FOTOS | VIDEOS:
             continue
-        if so and not any(rel.lower().startswith(s) for s in so):
+        if so and not any(s in rel.lower().split("/")[:2] for s in so):     # aceita "Mormaii/..." ou "FOTOS/Mormaii/..."
             continue
         if estado.get(it.id) and local.exists():
             continue

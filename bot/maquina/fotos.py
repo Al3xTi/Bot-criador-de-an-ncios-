@@ -136,8 +136,9 @@ def plano(c, area, i):
     mov = "abre" if c.get("card") else c.get("mov", "abre")
     cx_lado = 0.012 if i % 2 else -0.012
     if c.get("caixa"):
-        outras = [b for k, b in (c.get("textos") or {}).items() if k != c.get("elemento")]
-        s, cx, cy = janela_da_caixa(area, c["caixa"], outras)
+        rosto = c.get("elemento") == "rosto"     # no gancho vale um close de verdade, mesmo cortando texto da arte
+        outras = [] if rosto else [b for k, b in (c.get("textos") or {}).items() if k != c.get("elemento")]
+        s, cx, cy = janela_da_caixa(area, c["caixa"], outras, folga=1.3 if rosto else 1.12)
         if mov in ("desce", "sobe"):
             a, b = (0.22, 0.78) if mov == "desce" else (0.78, 0.22)
             return lambda p: (s, cx, a + (b - a) * p)
@@ -150,6 +151,21 @@ def plano(c, area, i):
     return lambda p: (s0 + (s1 - s0) * p, 0.5, 0.5)
 
 
+def para_4x5(video, log=print, logo=True):
+    """Recorta o vídeo 9:16 para 4:5 (feed): corta 300 px em cima e 270 embaixo e repõe o logo no topo."""
+    from .config import ASSETS
+    v = pathlib.Path(video); out = v.with_name(v.stem + "-4x5.mp4")
+    lg = ASSETS / "logo_mormaii.png" if logo else pathlib.Path("/nao-existe")
+    filtro = f"[0:v]crop=1080:1350:0:300[b];[1:v]scale=150:-1[l];[b][l]overlay=62:44" if lg.exists() else "crop=1080:1350:0:300"
+    cmd = [FFMPEG, "-v", "error", "-y", "-nostdin", "-i", str(v)] + (["-i", str(lg)] if lg.exists() else []) + \
+          ["-filter_complex", filtro, "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "copy", "-movflags", "+faststart", str(out)]
+    subprocess.run(cmd, check=True)
+    if v.with_suffix(".txt").exists():
+        out.with_suffix(".txt").write_text(v.with_suffix(".txt").read_text(encoding="utf-8"), encoding="utf-8")
+    log(f"✔ {out}  (4:5)")
+    return out
+
+
 def render(R, saida=None, log=print, legenda=True):
     tr = motor.trilha(R.get("trilha", "fotos"))
     grade_b, mdur = motor.batidas(tr["arquivo"], tr.get("inicio", 0))
@@ -159,11 +175,13 @@ def render(R, saida=None, log=print, legenda=True):
     mudo = SAIDA / "_mudo.mp4"
     enc = subprocess.Popen([FFMPEG, "-v", "error", "-y", "-nostdin", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
                             "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", str(mudo)], stdin=subprocess.PIPE)
-    cache, t_acc, cortes, t_card = {}, 0.0, [], None
+    cache, t_acc, cortes, t_card, foto_ant = {}, 0.0, [], None, None
     for i, (c, dur) in enumerate(zip(R["cenas"], duracoes)):
         n = int(round(dur * FPS))
-        if i:
+        foto_i = c.get("foto") or c.get("fundo_foto")
+        if i and foto_i != foto_ant and (not cortes or t_acc - cortes[-1] >= 1.6):   # whoosh só ao trocar de arte, com espaço
             cortes.append(t_acc)
+        foto_ant = foto_i
         if c.get("final") or c.get("card"):
             t_card = t_acc
         f = str(c.get("foto") or c.get("fundo_foto"))
@@ -220,12 +238,14 @@ ELEMENTOS = ["rosto", "titulo", "produto", "detalhe", "oferta", "cta"]
 
 PROMPT_FOTO = """Esta é uma arte de anúncio (Mormaii, kimono de Jiu-Jitsu). Ache os elementos visuais e devolva
 SÓ um JSON assim (coordenadas de 0 a 1, relativas à imagem inteira, [x0, y0, x1, y1]):
-{"desc": "frase curta do que a arte mostra", "serie": "nome-curto-do-desenho", "cor": "azul|branco|preto|varias|nenhuma",
+{"desc": "frase curta do que a arte mostra", "serie": "nome-curto-do-desenho", "valido_ate": "AAAA-MM-DD ou vazio", "cor": "azul|branco|preto|varias|nenhuma",
  "caixas": {"rosto": [...], "titulo": [...], "produto": [...], "detalhe": [...], "oferta": [...], "cta": [...]}}
 - rosto: o rosto da pessoa (cabeça inteira). titulo: o bloco da frase principal inteiro (todas as linhas).
 - produto: o kimono/pessoa de corpo inteiro ou a peça. detalhe: closes ou destaques do produto, se houver.
 - oferta: preços, parcelas, frete, % off. cta: o botão ou chamada final ("compre no site").
 - serie: um nome curto para o DESENHO da arte (artes iguais com outra cor ou outro formato têm a mesma serie).
+- valido_ate: se a arte fala de uma data ou época (Natal, "não espere janeiro", "ano novo", Black Friday…), o último dia em que ela
+  faz sentido; senão vazio. Hoje é {hoje}.
 - A caixa deve conter o elemento INTEIRO, com todas as letras; omita elementos que não existem."""
 
 
@@ -234,7 +254,9 @@ def analisa_foto(arquivo):
     img = cv2.imread(str(caminho(arquivo)))
     h, w = img.shape[:2]; esc = 900 / max(h, w)
     ok, jpg = cv2.imencode(".jpg", cv2.resize(img, (int(w * esc), int(h * esc))), [cv2.IMWRITE_JPEG_QUALITY, 85])
-    r = ia.so_json(ia.pedir(PROMPT_FOTO, [jpg.tobytes()], 1200))
+    r = ia.so_json(ia.pedir(PROMPT_FOTO.replace("{hoje}", datetime.date.today().isoformat()), [jpg.tobytes()], 1200))
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(r.get("valido_ate") or "")):
+        r["valido_ate"] = ""
     r["caixas"] = {k: [round(float(v), 3) for v in b] for k, b in (r.get("caixas") or {}).items() if k in ELEMENTOS and len(b) == 4}
     return r
 
@@ -262,13 +284,24 @@ def importar_fotos(pasta, usar_ia=True, log=print):
 
 
 # ------------------------------------------------------------------ roteiro automático (sem IA)
-def criar_roteiro(n_fotos=5, seed=None, trilha=None, nome=None, fotos=None, salvar=True):
+TAMANHOS = {"curto": dict(n=3, el=1, d=(1.2, 1.5), fim=2.4, card=2.8),
+            "medio": dict(n=4, el=2, d=(0.8, 1.3), fim=2.3, card=3.2),
+            "longo": dict(n=6, el=3, d=(1.1, 1.5), fim=2.8, card=3.6)}
+
+
+def vigente(c, hoje=None):
+    return not c.get("valido_ate") or c["valido_ate"] >= (hoje or datetime.date.today().isoformat())
+
+
+def criar_roteiro(n_fotos=None, seed=None, trilha=None, nome=None, fotos=None, salvar=True, tamanho="medio"):
     """Monta um roteiro com fotos do catálogo: gancho (rosto ou título) -> produto/detalhes/títulos ->
     oferta -> arte inteira no fim. Evita repetir a mesma combinação das últimas 10 vezes."""
     rng = random.Random(seed)
-    cat = fotos or ler_json("fotos.json", [])
-    if not cat:
-        raise SystemExit("Catálogo de fotos vazio: rode  python bot.py fotos importar <pasta>")
+    tm = TAMANHOS.get(tamanho, TAMANHOS["medio"]); n_fotos = n_fotos or tm["n"]
+    todas = fotos or ler_json("fotos.json", [])
+    cat = [c for c in todas if vigente(c)]
+    if len(cat) < 2:
+        raise SystemExit("Fotos insuficientes: " + ("as artes do catálogo passaram da validade (valido_ate)." if len(todas) >= 2 else "rode  python bot.py fotos importar <pasta>"))
     hist = ler_json("historico_fotos.json", [])
     usadas = {tuple(h.get("fotos", [])) for h in hist[-10:]}
     def desenho(c):                       # mesma arte em outra cor/formato conta como repetida
@@ -321,21 +354,22 @@ def criar_roteiro(n_fotos=5, seed=None, trilha=None, nome=None, fotos=None, salv
     tomada(g, "rosto" if "rosto" in g["caixas"] else "titulo", rng.uniform(1.2, 1.5))
     if limpa(g):
         cenas[-1].update(texto=rng.choice(ganchos), gancho=True)
-    if "titulo" in g["caixas"]:
+    if "titulo" in g["caixas"] and tm["el"] > 1:
         tomada(g, "titulo", rng.uniform(0.9, 1.2))
     for c in meio:
         opcoes = [e for e in ("titulo", "produto", "detalhe") if e in c["caixas"]]
-        for el in rng.sample(opcoes, min(len(opcoes), rng.choice([1, 2]))) or [None]:
-            tomada(c, el, rng.uniform(0.8, 1.3), None if el else "desce")
+        qtd = {1: 1, 3: 3}.get(tm["el"], rng.choice([1, 2]))
+        for el in rng.sample(opcoes, min(len(opcoes), qtd)) or [None]:
+            tomada(c, el, rng.uniform(*tm["d"]), None if el else "desce")
             if limpa(c) and frases:
                 cenas[-1]["texto"] = destaque(frases.pop())
-    if "oferta" in fim["caixas"]:
+    if "oferta" in fim["caixas"] and tm["el"] > 1:
         tomada(fim, "oferta", rng.uniform(1.0, 1.3))
     if "cta" in fim["caixas"]:
-        tomada(fim, None, 2.3, "abre"); cenas[-1]["final"] = True
+        tomada(fim, None, tm["fim"], "abre"); cenas[-1]["final"] = True
     else:                                    # foto sem botão: fecha com o card da marca por cima da foto
         oferta = [o.strip() for o in str(P.get("oferta", "")).split(",") if o.strip()][:3]
-        cenas.append({"card": True, "fundo_foto": fim["arquivo"], "dur": 3.2, "titulo": P.get("titulo_card", "SURF PRO"),
+        cenas.append({"card": True, "fundo_foto": fim["arquivo"], "dur": tm["card"], "titulo": P.get("titulo_card", "SURF PRO"),
                       "eyebrow": P.get("sobretitulo", ""), "oferta": oferta, "cta": "Compre no site"})
     trilhas = list(motor.CFG["trilhas"].keys())
     R = {"tipo": "fotos", "nome": nome or f"fotos-{datetime.datetime.now():%m%d-%H%M%S}",

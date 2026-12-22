@@ -14,7 +14,7 @@ ffprobe: ""
 drive:
   link: "https://drive.google.com/drive/folders/1A62BWJoL_3HvCQy1tSgMSl6aqTjIXU_v?usp=sharing"
   pasta_local: "C:/Projetos/projecto trafego/Drive FOTOS"
-  subpastas: []          # vazio = tudo. Ex.: ["Mormaii"] para baixar só a pasta Mormaii
+  subpastas: ["Mormaii"]   # só a pasta Mormaii (KMNO, #E-COMMERCE e Fábrica ficam de fora). [] = tudo
   video_max_mb: 1200
 
 # Modelo do Claude usado para roteiros e classificação de cenas

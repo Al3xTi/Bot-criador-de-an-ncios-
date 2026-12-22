@@ -13,14 +13,22 @@ def _textos(R):
     return [t for t in out if t]
 
 
+ABERTURAS = ["Kimono novo, treino novo.", "Feito pra aguentar o tatame.", "Seu próximo kimono está aqui.", "Do surf ao tatame.", "Treino pesado pede kimono bom."]
+CHAMADAS = ["Garanta o seu no site oficial (link na bio).", "Compre no site oficial Mormaii, link na bio.", "Link na bio pra escolher a sua cor.", "Toca no link da bio e garanta o seu."]
+HASHTAGS = ["#jiujitsu", "#bjj", "#kimono", "#mormaii", "#mormaiijiujitsu", "#gi", "#tatame", "#jiujitsulifestyle", "#bjjlife"]
+
+
 def por_regras(R):
     P = CFG.get("produto", {}); textos = _textos(R)
-    abre = (textos[0].capitalize() + ".") if textos else random.choice(["Kimono novo pra temporada nova.", "Feito pro tatame.", "Não espere janeiro."])
+    abre = (textos[0].capitalize() + ".") if textos and random.random() < 0.6 else random.choice(ABERTURAS)
     oferta = [o.strip() for o in str(P.get("oferta", "")).split(",") if o.strip()]
+    dif = [d.strip() for d in re.split(r"[,.;]", P.get("diferenciais", "")) if d.strip() and len(d.split()) <= 6]
     linhas = [abre, "", f"{P.get('nome', 'Kimono Mormaii')}."]
+    if dif and random.random() < 0.7:
+        linhas += ["✔ " + d[0].upper() + d[1:] for d in random.sample(dif, min(2, len(dif)))]
     if oferta:
         linhas.append(" · ".join(oferta))
-    linhas += ["", "Garanta o seu no site oficial Mormaii (link na bio).", "", "#jiujitsu #bjj #kimono #mormaii #mormaiijiujitsu"]
+    linhas += ["", random.choice(CHAMADAS), "", " ".join(random.sample(HASHTAGS, 5))]
     return "\n".join(linhas)
 
 

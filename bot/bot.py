@@ -59,7 +59,9 @@ def main():
     fsub = fo.add_subparsers(dest="acao", required=True)
     fc = fsub.add_parser("criar", help="cria vídeos novos com as fotos do catálogo")
     fc.add_argument("-n", "--quantidade", type=int, default=1)
-    fc.add_argument("--fotos-por-video", type=int, default=4)
+    fc.add_argument("--fotos-por-video", type=int, help="padrão: 3 (curto), 4 (médio), 6 (longo)")
+    fc.add_argument("--duracao", choices=["curto", "medio", "longo"], default="medio", help="curto ~6 s, médio ~10 s, longo ~15 s")
+    fc.add_argument("--formato", choices=["9x16", "4x5", "os-dois"], default="9x16", help="4x5 = feed")
     fc.add_argument("--trilha", help="momento, fotos ou sinta (padrão: varia)")
     fc.add_argument("--so-roteiro", action="store_true")
     fc.add_argument("--sem-drive", action="store_true", help="não procura novidades no Google Drive antes")
@@ -116,10 +118,16 @@ def main():
         if a.acao == "criar":
             for k in range(a.quantidade):
                 t = time.time(); print(f"\n=== Vídeo de fotos {k + 1} de {a.quantidade} ===")
-                R = fotos.criar_roteiro(n_fotos=a.fotos_por_video, trilha=a.trilha)
+                R = fotos.criar_roteiro(n_fotos=a.fotos_por_video, trilha=a.trilha, tamanho=a.duracao)
                 print("  " + " → ".join(f"{c['foto'].split('/')[-1][-10:]}:{c.get('elemento') or c.get('mov')}" for c in R["cenas"]))
                 if not a.so_roteiro:
-                    fotos.render(R)
+                    v = fotos.render(R)
+                    if a.formato != "9x16":
+                        cat = {c["arquivo"]: c for c in ler_json("fotos.json", [])}
+                        limpa = any(c.get("card") or not any(k in cat.get(c.get("foto"), {}).get("caixas", {}) for k in ("titulo", "oferta", "cta")) for c in R["cenas"])
+                        fotos.para_4x5(v, logo=limpa)   # artes prontas já têm o logo delas
+                        if a.formato == "4x5":
+                            v.unlink(); v.with_suffix(".txt").unlink(missing_ok=True)
                 print(f"({time.time() - t:.0f} s)")
         elif a.acao == "importar":
             fotos.importar_fotos(a.pasta, usar_ia=not a.sem_ia)

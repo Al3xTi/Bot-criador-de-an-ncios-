@@ -41,7 +41,8 @@
     0.93
    ]
   },
-  "serie": "detalhes"
+  "serie": "detalhes",
+  "valido_ate": ""
  },
  {
   "arquivo": "Rayron/photo_2026-12-17_16-12-12.jpg",
@@ -79,7 +80,8 @@
     0.94
    ]
   },
-  "serie": "ano-novo-10x"
+  "serie": "ano-novo-10x",
+  "valido_ate": "2027-01-31"
  },
  {
   "arquivo": "Rayron/photo_2026-12-17_16-12-17.jpg",
@@ -117,7 +119,8 @@
     1.0
    ]
   },
-  "serie": "ano-novo-10x"
+  "serie": "ano-novo-10x",
+  "valido_ate": "2027-01-31"
  },
  {
   "arquivo": "Rayron/photo_2026-12-17_16-12-25.jpg",
@@ -155,7 +158,8 @@
     0.94
    ]
   },
-  "serie": "ano-novo-10x"
+  "serie": "ano-novo-10x",
+  "valido_ate": "2027-01-31"
  },
  {
   "arquivo": "Rayron/photo_2026-12-17_16-12-27.jpg",
@@ -193,7 +197,8 @@
     1.0
    ]
   },
-  "serie": "ano-novo-10x"
+  "serie": "ano-novo-10x",
+  "valido_ate": "2027-01-31"
  },
  {
   "arquivo": "Rayron/photo_2026-12-17_16-12-40.jpg",
@@ -225,7 +230,8 @@
     0.9
    ]
   },
-  "serie": "close-pb"
+  "serie": "close-pb",
+  "valido_ate": "2026-12-25"
  },
  {
   "arquivo": "Rayron/photo_2026-12-17_16-12-44.jpg",
@@ -257,7 +263,8 @@
     0.9
    ]
   },
-  "serie": "close-pb"
+  "serie": "close-pb",
+  "valido_ate": "2026-12-25"
  },
  {
   "arquivo": "Rayron/photo_2026-12-17_16-12-52.jpg",
@@ -289,7 +296,8 @@
     0.9
    ]
   },
-  "serie": "close-pb"
+  "serie": "close-pb",
+  "valido_ate": "2026-12-31"
  },
  {
   "arquivo": "Rayron/photo_2026-12-17_16-12-54.jpg",
@@ -321,7 +329,8 @@
     0.9
    ]
   },
-  "serie": "close-pb"
+  "serie": "close-pb",
+  "valido_ate": "2026-12-31"
  },
  {
   "arquivo": "Rayron/ano_novo_kimono_novo.png",
@@ -353,6 +362,7 @@
     0.93
    ]
   },
-  "serie": "agachado-branco"
+  "serie": "agachado-branco",
+  "valido_ate": "2027-01-31"
  }
 ]

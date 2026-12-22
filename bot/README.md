@@ -194,3 +194,13 @@ Limites do Google: cada subpasta lista até 50 arquivos por vez, e arquivos muit
   ```
   python bot.py fotos importar-site fotos-do-site.json
   ```
+
+## 12. Validade das artes, tamanho, formato 4:5
+
+- **Validade**: cada arte pode ter `valido_ate` em `dados/fotos.json`. Depois dessa data, o bot para de usar a arte. A IA preenche esse campo sozinha quando a arte fala de uma data ou época. As do Rayron ficaram assim: "Presente de campeão" até 25/12, "Não espere janeiro" até 31/12 e "Ano novo, kimono novo" até 31/01. Depois de 31/01, só sobra uma arte, e o bot avisa que faltam fotos.
+- **Tamanho**: `python bot.py fotos criar --duracao curto|medio|longo`, com cerca de 6, 10 e 15 segundos.
+- **Formato**: `--formato 4x5` gera para o feed e `--formato os-dois` gera 9:16 e 4:5 juntos. O 4:5 é um recorte do vertical com o logo reposto no topo. Nas artes prontas o logo não é reposto, porque elas já têm o delas.
+- **Close no rosto**: a abertura agora é um close de verdade, mesmo que corte um pouco do texto da arte.
+- **Drive**: por padrão só a pasta `Mormaii` (`drive.subpastas`).
+- **Whoosh**: toca só quando troca de arte, com pelo menos 1,6 s entre um e outro.
+- **Legenda sem IA**: varia a abertura, os diferenciais, a chamada e as hashtags.
